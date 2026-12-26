@@ -49,6 +49,10 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
         Progress
       </Link>
 
+      <Link className="underline" href={`/teacher/students/${student.id}/reports`}>
+        Reports
+      </Link>
+
       <EditStudentForm student={student} />
       <StudentActiveToggle student={student} />
 

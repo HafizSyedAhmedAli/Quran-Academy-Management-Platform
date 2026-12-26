@@ -43,6 +43,45 @@ model Student {
   updatedAt      DateTime        @updatedAt
   parents        StudentParent[]
   classSchedules ClassSchedule[]
+  reports MonthlyReport[]
+}
+
+enum ReportStatus {
+  DRAFT
+  FINALIZED
+}
+
+enum OverallRating {
+  A
+  B
+  C
+  D
+}
+
+model MonthlyReport {
+  id               String         @id @default(uuid()) @db.Uuid
+  studentId        String         @db.Uuid
+  year             Int
+  month            Int
+  version          Int
+  status           ReportStatus   @default(DRAFT)
+  quranReading     String?
+  tajweed          String?
+  duasSurahs       String?
+  behaviorFocus    String?
+  teacherComments  String?
+  overallRating    OverallRating?
+  reviewedSections String[]       @default([])
+  snapshot         Json?
+  pdfStorageKey    String?
+  finalizedAt      DateTime?      @db.Timestamptz(3)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, year, month, version])
+  @@index([studentId, year, month])
 }
 
 model StudentParent {

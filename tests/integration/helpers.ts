@@ -1,4 +1,8 @@
 import { prisma } from '@/server/db/prisma';
+import { createLocalReportStorage } from '@/server/integrations/storage/report-storage';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { hashPassword } from '@/server/auth/password';
 import type { Actor } from '@/server/domain/access-policy';
 import { toDbDate } from '@/server/domain/local-date';
@@ -7,7 +11,7 @@ export const PASSWORD = 'Passw0rd!Test';
 
 // Safe: setup.ts has already verified this is the test DB.
 export async function resetDb() {
-  await prisma.$executeRaw`TRUNCATE "ProgressEntry","LessonRecord","Attendance","ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "MonthlyReport","ProgressEntry","LessonRecord","Attendance","ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
 }
 
 export async function createTeacher(email = 'teacher@example.com') {
@@ -81,4 +85,18 @@ export async function presentSession(studentId: string, scheduleId: string, date
   await prisma.attendance.create({ data: { sessionId: session.id, status: 'PRESENT' } });
   await prisma.classSession.update({ where: { id: session.id }, data: { status: 'COMPLETED' } });
   return session;
+}
+
+// Fake PDF renderer plus a throwaway storage folder, so integration tests never need Chromium.
+export async function fakeReportDeps() {
+  const storage = createLocalReportStorage(await mkdtemp(path.join(tmpdir(), 'qa-reports-')));
+  const rendered: string[] = [];
+  return {
+    storage,
+    rendered,
+    renderPdf: async (html: string) => {
+      rendered.push(html);
+      return Buffer.from(`%PDF-fake ${html.length}`);
+    },
+  };
 }

@@ -14,6 +14,7 @@ export type World = {
   parentEmail?: string;
   studentNames?: string[];
   sessionId?: string;
+  reportIds?: Record<string, string>;
 };
 
 export const test = base.extend<{ world: World }>({
