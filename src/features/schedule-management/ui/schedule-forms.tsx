@@ -51,7 +51,7 @@ export function AddScheduleForm({ studentId, today }: { studentId: string; today
           required
           min={5}
           max={480}
-          defaultValue={60}
+          defaultValue={30}
           className={inputClass}
         />
       </label>

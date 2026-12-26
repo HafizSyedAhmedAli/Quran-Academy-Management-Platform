@@ -95,6 +95,19 @@ export async function changeSchedule(
       throw new ValidationError('This schedule has already ended before that date');
     }
 
+    const handled = await tx.classSession.count({
+      where: {
+        scheduleId: id,
+        status: { not: 'SCHEDULED' },
+        localDate: { gte: toDbDate(data.effectiveFrom) },
+      },
+    });
+    if (handled > 0) {
+      throw new ValidationError(
+        'Classes on or after that date have already been started or recorded. Choose a later date.',
+      );
+    }
+
     await tx.classSession.deleteMany({
       where: {
         scheduleId: id,
@@ -195,6 +208,11 @@ export async function addScheduleException(
       where: { scheduleId_localDate: { scheduleId: id, localDate: toDbDate(data.localDate) } },
     });
     if (existing) return toExceptionView(existing);
+
+    const handled = await tx.classSession.count({
+      where: { scheduleId: id, localDate: toDbDate(data.localDate), status: { not: 'SCHEDULED' } },
+    });
+    if (handled > 0) throw new ValidationError('That class has already been started or recorded');
 
     const created = await tx.classScheduleException.create({
       data: { scheduleId: id, localDate: toDbDate(data.localDate), reason: data.reason },

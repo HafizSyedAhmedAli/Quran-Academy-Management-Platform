@@ -13,6 +13,7 @@ export type World = {
   parentName?: string;
   parentEmail?: string;
   studentNames?: string[];
+  sessionId?: string;
 };
 
 export const test = base.extend<{ world: World }>({

@@ -1,26 +1,52 @@
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
+import { listStudentHistoryForActor } from '@/server/classes/class-queries';
 import { NotFoundError } from '@/server/domain/errors';
-import { getStudentForActor, type StudentView } from '@/server/students/student-queries';
+import { attendanceLabel } from '@/entities/attendance';
+import { formatSessionStart } from '@/entities/session';
 
-export const instant = false;
+type History = Awaited<ReturnType<typeof listStudentHistoryForActor>>;
 
 export default async function ParentStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('PARENT');
   const { id } = await params;
-  let student: StudentView;
+  let data: History;
   try {
-    student = await getStudentForActor(actor, id);
+    data = await listStudentHistoryForActor(actor, id);
   } catch (e) {
     if (e instanceof NotFoundError) notFound();
     throw e;
   }
+  const { student, entries } = data;
   return (
-    <main className="mx-auto max-w-2xl p-8">
+    <main className="mx-auto max-w-2xl space-y-6 p-8">
       <h1 className="text-2xl font-semibold" data-testid="student-name">
         {student.fullName}
       </h1>
       <p>{student.isActive ? 'Active' : 'Inactive'}</p>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Class history</h2>
+        {entries.length === 0 ? (
+          <p>No classes recorded yet.</p>
+        ) : (
+          <ul className="space-y-3">
+            {entries.map((e) => (
+              <li key={e.id} data-testid="history-item" className="rounded border p-3">
+                <div>
+                  <strong>{formatSessionStart(e.startsAt)}</strong> ·{' '}
+                  {attendanceLabel(e.attendance)}
+                </div>
+                {e.lesson?.sabaqJadeed && <div>Sabaq Jadeed: {e.lesson.sabaqJadeed}</div>}
+                {e.lesson?.tajweedDua && <div>Tajweed / Dua: {e.lesson.tajweedDua}</div>}
+                {e.lesson?.homeworkRemarks && (
+                  <div>Homework / Remarks: {e.lesson.homeworkRemarks}</div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

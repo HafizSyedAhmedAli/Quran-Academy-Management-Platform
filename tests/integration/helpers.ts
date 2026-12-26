@@ -7,7 +7,7 @@ export const PASSWORD = 'Passw0rd!Test';
 
 // Safe: setup.ts has already verified this is the test DB.
 export async function resetDb() {
-  await prisma.$executeRaw`TRUNCATE "ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "LessonRecord","Attendance","ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
 }
 
 export async function createTeacher(email = 'teacher@example.com') {
@@ -70,3 +70,7 @@ export const parentActor = (u: { id: string }, p: { id: string }): Actor => ({
   role: 'PARENT',
   parentId: p.id,
 });
+
+export async function createSession(scheduleId: string, studentId: string, date = '2026-11-18') {
+  return prisma.classSession.create({ data: sessionRow(scheduleId, studentId, date) });
+}
