@@ -74,6 +74,7 @@ model AuditEvent {
   entity    String
   entityId  String?
   createdAt DateTime @default(now())
+    metadata Json?
   actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([entity, entityId])
@@ -81,7 +82,42 @@ model AuditEvent {
 
 enum SessionStatus {
   SCHEDULED
+  IN_PROGRESS
+  COMPLETED
   CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  STUDENT_ABSENT
+  TEACHER_LEAVE
+  CANCELLED
+  RESCHEDULED
+}
+
+model Attendance {
+  id        String           @id @default(uuid()) @db.Uuid
+  sessionId String           @unique @db.Uuid
+  status    AttendanceStatus
+  remarks   String?
+  markedAt  DateTime         @default(now()) @db.Timestamptz(3)
+
+  session ClassSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+
+  @@index([status])
+}
+
+model LessonRecord {
+  id              String   @id @default(uuid()) @db.Uuid
+  sessionId       String   @unique @db.Uuid
+  sabaqJadeed     String?
+  tajweedDua      String?
+  homeworkRemarks String?
+  behaviorFocus   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  session ClassSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 }
 
 model ClassSchedule {
@@ -113,12 +149,50 @@ model ClassSession {
   endsAt     DateTime      @db.Timestamptz(3)
   status     SessionStatus @default(SCHEDULED)
   createdAt  DateTime      @default(now())
+    actualStart DateTime?     @db.Timestamptz(3)
+  actualEnd   DateTime?     @db.Timestamptz(3)
+  attendance  Attendance?
+  lesson      LessonRecord?
+    progressEntries ProgressEntry[]
+
 
   schedule ClassSchedule @relation(fields: [scheduleId, studentId], references: [id, studentId], onDelete: Restrict)
 
   @@unique([scheduleId, localDate])
   @@index([studentId, startsAt])
+    @@unique([id, studentId])
   @@index([startsAt])
+}
+
+enum ProgressCategory {
+  QURAN_READING
+  TAJWEED
+  DUA_SURAH
+}
+
+enum ProgressStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+model ProgressEntry {
+  id          String           @id @default(uuid()) @db.Uuid
+  sessionId   String           @db.Uuid
+  studentId   String           @db.Uuid
+  category    ProgressCategory
+  surahNumber Int?
+  ayahFrom    Int?
+  ayahTo      Int?
+  topic       String?
+  status      ProgressStatus
+  note        String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  session ClassSession @relation(fields: [sessionId, studentId], references: [id, studentId], onDelete: Restrict)
+
+  @@index([studentId, category])
+  @@index([sessionId])
 }
 
 model ClassScheduleException {
