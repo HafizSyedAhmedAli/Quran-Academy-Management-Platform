@@ -2,28 +2,42 @@ import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
 import { listStudentHistoryForActor } from '@/server/classes/class-queries';
 import { NotFoundError } from '@/server/domain/errors';
+import { getProgressOverview } from '@/server/progress/progress-queries';
 import { attendanceLabel } from '@/entities/attendance';
+import { ProgressSummaryView } from '@/entities/progress';
 import { formatSessionStart } from '@/entities/session';
 
 type History = Awaited<ReturnType<typeof listStudentHistoryForActor>>;
+type Overview = Awaited<ReturnType<typeof getProgressOverview>>;
 
 export default async function ParentStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('PARENT');
   const { id } = await params;
-  let data: History;
+
+  let history: History;
+  let progress: Overview;
   try {
-    data = await listStudentHistoryForActor(actor, id);
+    [history, progress] = await Promise.all([
+      listStudentHistoryForActor(actor, id),
+      getProgressOverview(actor, id),
+    ]);
   } catch (e) {
     if (e instanceof NotFoundError) notFound();
     throw e;
   }
-  const { student, entries } = data;
+  const { student, entries } = history;
+
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
       <h1 className="text-2xl font-semibold" data-testid="student-name">
         {student.fullName}
       </h1>
       <p>{student.isActive ? 'Active' : 'Inactive'}</p>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Progress recorded by the teacher</h2>
+        <ProgressSummaryView lines={progress.lines} />
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Class history</h2>

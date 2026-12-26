@@ -48,7 +48,11 @@ const audit = (
 async function loadSession(db: DbClient, id: string) {
   const session = await db.classSession.findUnique({
     where: { id },
-    include: { attendance: true, lesson: true },
+    include: {
+      attendance: true,
+      lesson: true,
+      _count: { select: { progressEntries: true } },
+    },
   });
   if (!session) throw new NotFoundError();
   return session;
@@ -131,7 +135,7 @@ export async function recordAttendance(
       sessionStatus: s.status,
       localDate: fromDbDate(s.localDate),
       today,
-      hasLesson: s.lesson !== null,
+      hasLesson: s.lesson !== null || s._count.progressEntries > 0,
       next: data.status,
     });
 

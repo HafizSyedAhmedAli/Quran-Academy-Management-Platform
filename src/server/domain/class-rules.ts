@@ -54,7 +54,7 @@ export function assertAttendanceChangeAllowed(i: {
   }
   if (i.hasLesson && i.next !== 'PRESENT') {
     throw new ValidationError(
-      'This class has a lesson record, so the student must stay marked present',
+      'This class has a lesson or progress records, so the student must stay marked present',
     );
   }
 }
