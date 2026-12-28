@@ -59,6 +59,21 @@ jobs:
           --health-interval 5s --health-retries 10
     env:
       SESSION_SECRET: ci-secret-min-32-chars-long-xxxxxxxx
+      TOKEN_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      GOOGLE_CLIENT_ID: test-client-id
+      GOOGLE_CLIENT_SECRET: test-client-secret
+      GOOGLE_REDIRECT_URI: http://localhost:3000/api/google/callback
+      GOOGLE_AUTH_URL: http://localhost:4010/oauth/authorize
+      GOOGLE_TOKEN_URL: http://localhost:4010/token
+      GOOGLE_API_BASE_URL: http://localhost:4010
+      WHATSAPP_ACCESS_TOKEN: test-access-token
+      WHATSAPP_PHONE_NUMBER_ID: '100000000000001'
+      WHATSAPP_APP_SECRET: test-app-secret
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: test-verify-token
+      WHATSAPP_REPORT_TEMPLATE: monthly_report
+      WHATSAPP_TEMPLATE_LANGUAGE: en
+      WHATSAPP_GRAPH_VERSION: v25.0
+      WHATSAPP_API_BASE_URL: http://localhost:4010
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

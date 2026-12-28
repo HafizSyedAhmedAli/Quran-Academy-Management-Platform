@@ -2,8 +2,6 @@ import Link from 'next/link';
 import { requireActor } from '@/server/auth/current-actor';
 import { LogoutButton } from '@/features/authentication';
 
-export const instant = false;
-
 export default async function TeacherHome() {
   await requireActor('TEACHER');
   return (
@@ -18,6 +16,9 @@ export default async function TeacherHome() {
         </Link>
         <Link className="underline" href="/teacher/schedule">
           Upcoming classes
+        </Link>
+        <Link className="underline" href="/teacher/integrations">
+          Integrations
         </Link>
       </nav>
       <LogoutButton />

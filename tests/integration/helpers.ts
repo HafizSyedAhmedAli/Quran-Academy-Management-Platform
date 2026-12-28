@@ -11,7 +11,7 @@ export const PASSWORD = 'Passw0rd!Test';
 
 // Safe: setup.ts has already verified this is the test DB.
 export async function resetDb() {
-  await prisma.$executeRaw`TRUNCATE "MonthlyReport","ProgressEntry","LessonRecord","Attendance","ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
+  await prisma.$executeRaw`TRUNCATE "WebhookEvent","ReportDelivery","GoogleConnection","MonthlyReport","ProgressEntry","LessonRecord","Attendance","ClassSession","ClassScheduleException","ClassSchedule","StudentParent","Parent","Student","AuthSession","AuditEvent","User" CASCADE`;
 }
 
 export async function createTeacher(email = 'teacher@example.com') {

@@ -3,7 +3,6 @@ import type { Actor } from '@/server/domain/access-policy';
 import { canViewStudent } from '@/server/domain/access-policy';
 import { NotFoundError } from '@/server/domain/errors';
 import type { ReportFacts } from '@/server/domain/report-facts';
-import { monthLabel } from '@/server/domain/report-period';
 import { finalizeBlockers } from '@/server/domain/report-rules';
 import { reportSnapshotSchema, type ReportSnapshot } from '@/server/domain/report-snapshot';
 import { getReportStorage, type ReportStorage } from '@/server/integrations/storage/report-storage';
@@ -12,6 +11,7 @@ import { parseId, requireTeacher } from '@/server/students/shared';
 import { getStudentForActor } from '@/server/students/student-queries';
 import { loadReportFacts } from './report-facts-loader';
 import { toReportView, type ReportView } from './report-commands';
+import { monthLabel, reportFileName } from '@/server/domain/report-period';
 
 export type ReportListItem = {
   id: string;
@@ -112,12 +112,6 @@ export async function getReportDetail(
   };
 }
 
-const slug = (value: string) =>
-  value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'student';
-
 /**
  * Teachers may download any finalized version. A parent may download only the latest finalized
  * report of a month for their own child. Everything else is indistinguishable from "not found".
@@ -159,9 +153,8 @@ export async function getReportPdf(
   const bytes = await storage.get(report.pdfStorageKey);
   if (!bytes) throw new Error('The stored report file is missing');
 
-  const month = String(report.month).padStart(2, '0');
   return {
     bytes,
-    filename: `report-${slug(report.student.fullName)}-${report.year}-${month}-v${report.version}.pdf`,
+    filename: reportFileName(report.student.fullName, report.year, report.month, report.version),
   };
 }

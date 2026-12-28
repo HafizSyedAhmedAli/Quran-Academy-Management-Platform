@@ -3,7 +3,7 @@ import { currentActor } from '@/server/auth/current-actor';
 import { getReportPdf } from '@/server/reports/report-queries';
 import { errorResponse } from '@/server/http/route-helpers';
 
-export const runtime = 'nodejs';
+// export const runtime = 'nodejs';
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const actor = await currentActor();

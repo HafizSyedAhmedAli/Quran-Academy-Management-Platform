@@ -4,8 +4,6 @@ import { listStudentsWithParents } from '@/server/students/teacher-queries';
 import { StudentList } from '@/entities/student';
 import { AddStudentForm } from '@/features/student-management';
 
-export const instant = false;
-
 export default async function TeacherStudentsPage() {
   const actor = await requireActor('TEACHER');
   const students = await listStudentsWithParents(actor);

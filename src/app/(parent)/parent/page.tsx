@@ -6,8 +6,6 @@ import { SessionList } from '@/entities/session';
 import { LogoutButton } from '@/features/authentication';
 import { APP_TIMEZONE } from '@/shared/config/app';
 
-export const instant = false;
-
 export default async function ParentHome() {
   const actor = await requireActor('PARENT');
   const [students, sessions] = await Promise.all([

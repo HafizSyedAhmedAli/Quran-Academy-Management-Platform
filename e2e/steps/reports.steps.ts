@@ -21,7 +21,7 @@ async function teacherActor(world: World): Promise<Actor> {
 }
 
 // A student with one attended class (with a lesson) on the first day of last month.
-async function studentWithLastMonthClass(world: World, name: string) {
+export async function studentWithLastMonthClass(world: World, name: string) {
   const fullName = unique(world, name);
   const student = await prisma.student.create({ data: { fullName } });
   world.studentNames = [...(world.studentNames ?? []), fullName];

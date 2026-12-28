@@ -41,7 +41,6 @@ export function createLocalReportStorage(baseDir: string): ReportStorage {
 }
 
 export function getReportStorage(): ReportStorage {
-  return createLocalReportStorage(
-    path.resolve(process.cwd(), process.env.REPORT_STORAGE_DIR ?? '.private-storage'),
-  );
+  const dir = process.env.REPORT_STORAGE_DIR ?? '.private-storage';
+  return createLocalReportStorage(path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir));
 }

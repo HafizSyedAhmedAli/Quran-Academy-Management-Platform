@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getGoogleStatus } from '@/server/integrations/google/google-connection';
+import { MeetLinkSection } from '@/features/meeting-links';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
 import { getSessionDetail, type SessionDetail } from '@/server/classes/class-queries';
@@ -31,6 +33,7 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
 
   const attended = s.attendance?.status === 'PRESENT';
   const progress = attended ? await listSessionProgress(actor, s.id) : [];
+  const google = await getGoogleStatus(actor);
   const today = localDateOf(new Date(), APP_TIMEZONE);
   const canStart = s.status === 'SCHEDULED' && s.localDate <= today;
 
@@ -54,6 +57,15 @@ export default async function ClassDetailPage({ params }: { params: Promise<{ id
           Attendance: <span data-testid="attendance-status">{s.attendance.status}</span> (
           {attendanceLabel(s.attendance.status)})
         </p>
+      )}
+
+      {(s.meet || s.status === 'SCHEDULED' || s.status === 'IN_PROGRESS') && (
+        <MeetLinkSection
+          sessionId={s.id}
+          current={s.meet}
+          canEdit={s.status === 'SCHEDULED' || s.status === 'IN_PROGRESS'}
+          googleConnected={google.connected}
+        />
       )}
 
       {canStart && <StartClassButton sessionId={s.id} />}
