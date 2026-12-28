@@ -1,7 +1,7 @@
 import { prisma } from '@/server/db/prisma';
 import { hashPassword } from '@/server/auth/password';
 import type { Actor } from '@/server/domain/access-policy';
-import { ConflictError, NotFoundError } from '@/server/domain/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/server/domain/errors';
 import {
   parentActiveSchema,
   parentCreateSchema,
@@ -15,6 +15,8 @@ import {
   toParentView,
   type ParentView,
 } from './shared';
+import { whatsappConsentSchema } from '@/server/domain/integration-schemas';
+import type { Clock } from '@/server/schedules/shared';
 
 const audit = (actor: Actor, action: string, entityId: string) => ({
   actorId: actor.userId,
@@ -54,10 +56,65 @@ export async function updateParent(
   const id = parseId(parentId);
   const data = parentUpdateSchema.parse(input);
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.parent.findUnique({ where: { id }, select: { id: true } });
+    const existing = await tx.parent.findUnique({
+      where: { id },
+      select: { id: true, whatsappNumber: true, whatsappConsent: true },
+    });
     if (!existing) throw new NotFoundError();
-    const updated = await tx.parent.update({ where: { id }, data, include: parentInclude });
+
+    // An opt-in belongs to one phone number. A different number needs a fresh opt-in.
+    const resetConsent =
+      existing.whatsappConsent !== 'UNKNOWN' && existing.whatsappNumber !== data.whatsappNumber;
+    const updated = await tx.parent.update({
+      where: { id },
+      data: {
+        ...data,
+        ...(resetConsent
+          ? { whatsappConsent: 'UNKNOWN', whatsappConsentAt: null, whatsappConsentNote: null }
+          : {}),
+      },
+      include: parentInclude,
+    });
     await tx.auditEvent.create({ data: audit(actor, 'parent.updated', id) });
+    if (resetConsent) {
+      await tx.auditEvent.create({ data: audit(actor, 'parent.whatsapp_consent_reset', id) });
+    }
+    return toParentView(updated);
+  });
+}
+
+export async function recordWhatsappConsent(
+  actor: Actor,
+  parentId: string,
+  input: unknown,
+  clock: Clock = {},
+): Promise<ParentView> {
+  requireTeacher(actor);
+  const id = parseId(parentId);
+  const data = whatsappConsentSchema.parse(input);
+  const now = clock.now ?? new Date();
+
+  return prisma.$transaction(async (tx) => {
+    const parent = await tx.parent.findUnique({ where: { id }, include: parentInclude });
+    if (!parent) throw new NotFoundError();
+    if (data.status === 'OPTED_IN' && !parent.whatsappNumber) {
+      throw new ValidationError('Add a WhatsApp number before recording an opt-in');
+    }
+    if (parent.whatsappConsent === data.status && parent.whatsappConsentNote === data.note) {
+      return toParentView(parent);
+    }
+    const updated = await tx.parent.update({
+      where: { id },
+      data: {
+        whatsappConsent: data.status,
+        whatsappConsentAt: now,
+        whatsappConsentNote: data.note,
+      },
+      include: parentInclude,
+    });
+    await tx.auditEvent.create({
+      data: { ...audit(actor, 'parent.whatsapp_consent', id), metadata: { status: data.status } },
+    });
     return toParentView(updated);
   });
 }

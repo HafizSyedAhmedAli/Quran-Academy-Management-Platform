@@ -14,8 +14,6 @@ import {
 } from '@/features/schedule-management';
 import { APP_TIMEZONE } from '@/shared/config/app';
 
-export const instant = false;
-
 export default async function StudentSchedulePage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
   const { id } = await params;

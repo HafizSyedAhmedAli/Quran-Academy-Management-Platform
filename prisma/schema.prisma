@@ -20,6 +20,7 @@ model User {
   isActive     Boolean       @default(true)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
+    googleConnection GoogleConnection?   // in User
   parent       Parent?
   sessions     AuthSession[]
   auditEvents  AuditEvent[]
@@ -30,6 +31,10 @@ model Parent {
   userId         String          @unique @db.Uuid
   fullName       String
   whatsappNumber String?
+    whatsappConsent     WhatsappConsent @default(UNKNOWN)
+  whatsappConsentAt   DateTime?       @db.Timestamptz(3)
+  whatsappConsentNote String?
+  deliveries          ReportDelivery[]
   user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
   students       StudentParent[]
   createdAt      DateTime        @default(now())
@@ -74,6 +79,7 @@ model MonthlyReport {
   reviewedSections String[]       @default([])
   snapshot         Json?
   pdfStorageKey    String?
+  deliveries       ReportDelivery[]
   finalizedAt      DateTime?      @db.Timestamptz(3)
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -190,6 +196,11 @@ model ClassSession {
   createdAt       DateTime        @default(now())
   actualStart     DateTime?       @db.Timestamptz(3)
   actualEnd       DateTime?       @db.Timestamptz(3)
+    meetUrl          String?
+  meetProvider     MeetProvider?
+  meetEventId      String?
+  meetConferenceId String?
+  meetCreatedAt    DateTime?     @db.Timestamptz(3)
   attendance      Attendance?
   lesson          LessonRecord?
   progressEntries ProgressEntry[]
@@ -243,4 +254,79 @@ model ClassScheduleException {
   schedule ClassSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
 
   @@unique([scheduleId, localDate])
+}
+
+enum WhatsappConsent {
+  UNKNOWN
+  OPTED_IN
+  OPTED_OUT
+}
+
+enum MeetProvider {
+  GOOGLE_MEET
+  MANUAL
+}
+
+enum DeliveryChannel {
+  WHATSAPP_API
+  WHATSAPP_MANUAL
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+model GoogleConnection {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @db.Uuid
+  refreshTokenCipher String
+  scope              String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReportDelivery {
+  id                String          @id @default(uuid()) @db.Uuid
+  reportId          String          @db.Uuid
+  parentId          String          @db.Uuid
+  channel           DeliveryChannel
+  recipient         String
+  status            DeliveryStatus  @default(PENDING)
+  providerMessageId String?         @unique
+  errorCode         String?
+  errorMessage      String?
+  note              String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  sentAt            DateTime?       @db.Timestamptz(3)
+  deliveredAt       DateTime?       @db.Timestamptz(3)
+  readAt            DateTime?       @db.Timestamptz(3)
+  failedAt          DateTime?       @db.Timestamptz(3)
+
+  report MonthlyReport @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  parent Parent        @relation(fields: [parentId], references: [id], onDelete: Restrict)
+
+  @@index([reportId])
+}
+
+model WebhookEvent {
+  id           String    @id @default(uuid()) @db.Uuid
+  provider     String
+  eventKey     String
+  messageId    String?
+  status       String?
+  occurredAt   DateTime? @db.Timestamptz(3)
+  errorCode    String?
+  errorMessage String?
+  receivedAt   DateTime  @default(now()) @db.Timestamptz(3)
+  appliedAt    DateTime? @db.Timestamptz(3)
+
+  @@unique([provider, eventKey])
+  @@index([messageId])
 }

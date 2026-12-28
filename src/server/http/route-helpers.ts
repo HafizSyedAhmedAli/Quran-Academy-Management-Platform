@@ -8,6 +8,7 @@ import {
   NotFoundError,
   ValidationError,
 } from '@/server/domain/errors';
+import { IntegrationError } from '@/server/integrations/errors';
 
 function originHost(origin: string): string | null {
   try {
@@ -47,5 +48,9 @@ export function errorResponse(e: unknown): NextResponse {
   if (e instanceof NotFoundError) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (e instanceof ConflictError) return NextResponse.json({ error: e.message }, { status: 409 });
   if (e instanceof ValidationError) return NextResponse.json({ error: e.message }, { status: 400 });
+  if (e instanceof IntegrationError) {
+    const status = e.kind === 'UNAVAILABLE' || e.kind === 'REJECTED' ? 502 : 400;
+    return NextResponse.json({ error: e.message }, { status });
+  }
   throw e;
 }

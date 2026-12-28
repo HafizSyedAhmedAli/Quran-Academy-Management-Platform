@@ -28,6 +28,7 @@ export type SessionDetail = {
   actualEnd: Date | null;
   attendance: { status: AttendanceStatus; remarks: string | null; markedAt: Date } | null;
   lesson: LessonView | null;
+  meet: { url: string; provider: 'GOOGLE_MEET' | 'MANUAL' } | null;
 };
 
 export type OpenSessionView = {
@@ -86,6 +87,7 @@ export async function getSessionDetail(actor: Actor, sessionId: string): Promise
           behaviorFocus: s.lesson.behaviorFocus,
         }
       : null,
+    meet: s.meetUrl && s.meetProvider ? { url: s.meetUrl, provider: s.meetProvider } : null,
   };
 }
 

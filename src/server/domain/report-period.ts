@@ -48,3 +48,17 @@ export function formatLogDate(date: LocalDate): string {
   const month = Number(date.slice(5, 7));
   return `${day} ${(MONTHS[month - 1] ?? '').slice(0, 3)} ${date.slice(0, 4)}`;
 }
+
+export function reportFileName(
+  studentName: string,
+  year: number,
+  month: number,
+  version: number,
+): string {
+  const slug =
+    studentName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'student';
+  return `report-${slug}-${year}-${String(month).padStart(2, '0')}-v${version}.pdf`;
+}

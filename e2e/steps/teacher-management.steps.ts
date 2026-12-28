@@ -62,7 +62,16 @@ When('the teacher links that parent to {string}', async ({ page, world }, name: 
   await page
     .getByLabel('Parent', { exact: true })
     .selectOption({ label: `${world.parentName!} (${world.parentEmail!})` });
+
+  // Register the wait before the click, so the response can't be missed.
+  const linked = page.waitForResponse(
+    (res) =>
+      res.request().method() === 'POST' &&
+      /^\/api\/students\/[^/]+\/parents$/.test(new URL(res.url()).pathname),
+  );
   await page.getByRole('button', { name: 'Link parent' }).click();
+  expect((await linked).ok()).toBe(true);
+
   await expect(page.getByTestId('linked-parent')).toContainText(world.parentEmail!);
 });
 

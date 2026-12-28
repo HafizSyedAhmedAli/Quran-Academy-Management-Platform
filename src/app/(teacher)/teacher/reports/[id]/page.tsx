@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { getReportSharing } from '@/server/deliveries/delivery-queries';
+import { ReportSharingPanel } from '@/features/report-sharing';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
 import { NotFoundError } from '@/server/domain/errors';
@@ -21,6 +23,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     throw e;
   }
   const { report, student } = detail;
+  const sharing = detail.kind === 'finalized' ? await getReportSharing(actor, report.id) : null;
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-8">
@@ -115,6 +118,9 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             </a>
           </p>
           <NewVersionButton studentId={student.id} month={monthKey(report.year, report.month)} />
+          {sharing && sharing.isLatest && (
+            <ReportSharingPanel reportId={report.id} targets={sharing.targets} />
+          )}
         </>
       )}
     </main>

@@ -14,8 +14,6 @@ import {
   UnlinkParentButton,
 } from '@/features/student-management';
 
-export const instant = false;
-
 export default async function TeacherStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
   const { id } = await params;

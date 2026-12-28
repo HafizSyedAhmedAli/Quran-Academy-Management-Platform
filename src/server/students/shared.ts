@@ -25,6 +25,9 @@ export type ParentRow = {
   fullName: string;
   whatsappNumber: string | null;
   user: { email: string; isActive: boolean };
+  whatsappConsent: 'UNKNOWN' | 'OPTED_IN' | 'OPTED_OUT';
+  whatsappConsentAt: Date | null;
+  whatsappConsentNote: string | null;
 };
 
 export type ParentView = {
@@ -33,6 +36,9 @@ export type ParentView = {
   email: string;
   whatsappNumber: string | null;
   isActive: boolean;
+  whatsappConsent: 'UNKNOWN' | 'OPTED_IN' | 'OPTED_OUT';
+  whatsappConsentAt: Date | null;
+  whatsappConsentNote: string | null;
 };
 
 export function toParentView(p: ParentRow): ParentView {
@@ -42,5 +48,8 @@ export function toParentView(p: ParentRow): ParentView {
     email: p.user.email,
     whatsappNumber: p.whatsappNumber,
     isActive: p.user.isActive,
+    whatsappConsent: p.whatsappConsent,
+    whatsappConsentAt: p.whatsappConsentAt,
+    whatsappConsentNote: p.whatsappConsentNote,
   };
 }

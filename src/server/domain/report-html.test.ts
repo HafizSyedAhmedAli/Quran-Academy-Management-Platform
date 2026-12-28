@@ -125,7 +125,7 @@ describe('renderReportHtml', () => {
   it('says so when there are no eligible classes instead of showing 0%', () => {
     const out = html({ sessions: [] });
     expect(out).toContain('No eligible classes');
-    expect(out).not.toContain('0%');
+    expect(out).not.toMatch(/(?<!\d)0%/);
   });
 
   it('escapes teacher text and keeps line breaks', () => {

@@ -8,6 +8,7 @@ import {
   parseMonthInput,
   previousMonth,
 } from './report-period';
+import { reportFileName } from './report-period';
 
 describe('report period', () => {
   it('finds the first and last day of a month', () => {
@@ -38,5 +39,13 @@ describe('report period', () => {
   it('formats class log dates', () => {
     expect(formatLogDate('2026-11-18')).toBe('18 Nov 2026');
     expect(formatLogDate('2026-12-05')).toBe('5 Dec 2026');
+  });
+});
+
+describe('reportFileName', () => {
+  it('builds a safe, readable file name', () => {
+    expect(reportFileName('Ali Khan', 2026, 11, 1)).toBe('report-ali-khan-2026-11-v1.pdf');
+    expect(reportFileName('  Zoë O’Neil!! ', 2026, 3, 12)).toBe('report-zo-o-neil-2026-03-v12.pdf');
+    expect(reportFileName('???', 2026, 1, 2)).toBe('report-student-2026-01-v2.pdf');
   });
 });
