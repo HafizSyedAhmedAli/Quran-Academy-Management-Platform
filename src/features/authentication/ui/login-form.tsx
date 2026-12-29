@@ -53,7 +53,7 @@ export function LoginForm({ contactHref }: { contactHref: string }) {
   }
 
   return (
-    <div className="relative z-10 w-full max-w-xl rounded-3xl border border-emerald-400/50 bg-gradient-to-br from-[#0d5436] via-[#052d1f] to-[#073a27] px-6 pt-12 pb-6 shadow-2xl sm:px-11">
+    <div className="rise card-glow relative z-10 w-full max-w-xl rounded-3xl border border-emerald-400/50 bg-gradient-to-br from-[#0d5436] via-[#052d1f] to-[#073a27] px-6 pt-12 pb-6 shadow-2xl sm:px-11">
       <div
         aria-hidden="true"
         className="absolute -top-8 left-1/2 flex size-20 -translate-x-1/2 items-center justify-center rounded-full border border-emerald-400/50 bg-[#073a27] text-[#e6c158]"
@@ -68,7 +68,7 @@ export function LoginForm({ contactHref }: { contactHref: string }) {
       </h1>
       <p className="mt-3 text-center text-lg">Welcome back! Please sign in to your account.</p>
 
-      <form onSubmit={onSubmit} className="mt-7 space-y-5">
+      <form onSubmit={onSubmit} className="rise mt-7 [animation-delay:200ms] space-y-5">
         <div>
           <label htmlFor="email" className="mb-2 flex items-center gap-4 text-lg">
             <Icon d={MAIL} /> Email
@@ -124,7 +124,7 @@ export function LoginForm({ contactHref }: { contactHref: string }) {
         )}
         <button
           disabled={busy}
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#e6c158] py-3 text-xl font-semibold text-[#06281b] hover:brightness-110 disabled:opacity-60"
+          className="shine relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#e6c158] py-3 text-xl font-semibold text-[#06281b] hover:brightness-110 transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60"
         >
           <Icon className="size-6" d="M14 4h6v16h-6M3 12h12M11 8l4 4-4 4" /> Log in
         </button>
@@ -135,7 +135,7 @@ export function LoginForm({ contactHref }: { contactHref: string }) {
       </p>
       <a
         href={contactHref}
-        className="mx-auto flex w-fit items-center gap-3 rounded-full border border-emerald-400 px-7 py-2.5 text-emerald-100 hover:bg-emerald-400/10"
+        className="mx-auto flex w-fit items-center gap-3 rounded-full border border-emerald-400 px-7 py-2.5 text-emerald-100 transition hover:-translate-y-0.5 hover:bg-emerald-400/10"
       >
         <Icon d="M3 21l1.5-5A9 9 0 1 1 8 19.500zM9 9c0 3 3 6 6 6" />
         Contact Us for Enrollment →

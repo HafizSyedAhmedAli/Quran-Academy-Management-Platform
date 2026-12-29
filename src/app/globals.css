@@ -62,3 +62,128 @@ button:disabled {
     }
   }
 }
+
+/* Login page scenery. Glows and stars stay visible, but still, when motion is reduced. */
+.moon-glow,
+.lamp-glow {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 224 150 / 0.45), transparent 68%);
+  mix-blend-mode: screen;
+}
+
+.water {
+  background: repeating-linear-gradient(transparent 0 7px, rgb(255 220 150 / 0.22) 8px 9px);
+  mask-image: radial-gradient(closest-side, black, transparent);
+  mix-blend-mode: screen;
+}
+
+.firefly {
+  box-shadow: 0 0 10px 3px rgb(253 230 138 / 0.55);
+  opacity: 0.5;
+}
+
+.shooting-star {
+  background: linear-gradient(to right, transparent, white);
+  opacity: 0;
+}
+
+@keyframes glow {
+  50% {
+    opacity: 0.35;
+    scale: 1.2;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.15;
+    scale: 0.5;
+  }
+}
+
+@keyframes ripple {
+  to {
+    background-position: 0 18px;
+  }
+}
+
+@keyframes wander {
+  25% {
+    translate: 2rem -2.5rem;
+    opacity: 1;
+  }
+  50% {
+    translate: -1rem -4rem;
+    opacity: 0.2;
+  }
+  75% {
+    translate: -2rem -1.5rem;
+    opacity: 0.9;
+  }
+}
+
+@keyframes shoot {
+  0%,
+  85% {
+    translate: 0 0;
+    rotate: 25deg;
+    opacity: 0;
+  }
+  88% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    translate: 14rem 6.5rem;
+    rotate: 25deg;
+    opacity: 0;
+  }
+}
+
+@keyframes halo {
+  50% {
+    box-shadow: 0 0 45px rgb(52 211 153 / 0.3);
+  }
+}
+
+@keyframes shine {
+  60%,
+  100% {
+    translate: 450% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .moon-glow {
+    animation: glow 5s ease-in-out infinite;
+  }
+  .lamp-glow {
+    animation: glow 3s ease-in-out infinite;
+  }
+  .water {
+    animation: ripple 2.5s linear infinite;
+  }
+  .twinkle {
+    animation: twinkle 2.8s ease-in-out infinite;
+  }
+  .firefly {
+    animation: wander 11s ease-in-out infinite;
+  }
+  .shooting-star {
+    animation: shoot 8s ease-in infinite;
+  }
+  .card-glow {
+    animation:
+      rise 0.7s ease-out backwards,
+      halo 6s ease-in-out 0.7s infinite;
+  }
+  .shine::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -25%;
+    width: 20%;
+    background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: shine 4s ease-in-out infinite;
+  }
+}
