@@ -47,3 +47,5 @@ playwright-report/
 .features-gen/
 src/generated/
 .private-storage/
+.env.production
+backups/

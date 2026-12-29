@@ -20,6 +20,9 @@ export default async function TeacherHome() {
         <Link className="underline" href="/teacher/integrations">
           Integrations
         </Link>
+        <Link className="underline" href="/account">
+          Account
+        </Link>
       </nav>
       <LogoutButton />
     </main>

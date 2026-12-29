@@ -143,3 +143,39 @@ describe('renderReportHtml', () => {
     expect(out).not.toMatch(/<script|<link|https?:\/\//i);
   });
 });
+
+describe('class level on the report', () => {
+  const render = (classLevel?: string | null) =>
+    renderReportHtml(
+      buildReportSnapshot({
+        student: { id: '00000000-0000-4000-8000-000000000001', fullName: 'Ali Khan', classLevel },
+        academyName: 'Quran Academy',
+        teacherName: 'Teacher',
+        year: 2026,
+        month: 11,
+        version: 1,
+        facts: computeReportFacts([], [], '2026-12-05'),
+        review: {
+          quranReading: null,
+          tajweed: null,
+          duasSurahs: null,
+          behaviorFocus: null,
+          teacherComments: null,
+          overallRating: 'B',
+        },
+        finalizedAt: new Date('2026-12-05T08:00:00Z'),
+      }),
+    );
+
+  it('shows Class / Level when recorded, escaped, and omits the row otherwise', () => {
+    const out = render('Grade 5 <b>');
+    expect(out).toContain('Class / Level');
+    expect(out).toContain('Grade 5 &lt;b&gt;');
+    expect(render(null)).not.toContain('Class / Level');
+    expect(render()).not.toContain('Class / Level');
+  });
+
+  it('marks free-text boxes for automatic text direction, so Arabic and Urdu align correctly', () => {
+    expect(render()).toContain('dir="auto"');
+  });
+});

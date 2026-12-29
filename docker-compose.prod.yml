@@ -1,0 +1,98 @@
+name: quran-academy-prod
+
+x-tools: &tools
+  build:
+    context: .
+    target: tools
+  image: quran-academy-tools
+  env_file: .env.production
+  restart: 'no'
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  # Reachable only inside the compose network: no ports are published.
+  db:
+    image: postgres:17-alpine
+    container_name: quran-academy-db-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PROD_DB_USER}
+      POSTGRES_PASSWORD: ${PROD_DB_PASSWORD}
+      POSTGRES_DB: quran_academy_prod
+    volumes:
+      - quran_academy_prod_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${PROD_DB_USER} -d quran_academy_prod']
+      interval: 10s
+      retries: 10
+
+  # Applies pending migrations, then exits. The app starts only after this succeeds.
+  migrate:
+    <<: *tools
+    command: ['bunx', 'prisma', 'migrate', 'deploy']
+
+  # `docker compose run --rm tools scripts/create-teacher.ts`
+  tools:
+    <<: *tools
+    profiles: ['tools']
+    entrypoint: ['bun']
+
+  app:
+    build:
+      context: .
+      target: runner
+    image: quran-academy-app
+    container_name: quran-academy-app
+    restart: unless-stopped
+    env_file: .env.production
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - quran_academy_prod_reports:/app/.private-storage
+    expose:
+      - '3000'
+
+  # Tops up upcoming class sessions every 6 hours. Calls the app directly, never through the proxy.
+  cron:
+    image: curlimages/curl:8.11.1
+    restart: unless-stopped
+    env_file: .env.production
+    depends_on:
+      app:
+        condition: service_healthy
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - |
+        while true; do
+          curl -fsS -X POST -H "Authorization: Bearer $$CRON_SECRET" \
+            http://app:3000/api/cron/generate-sessions || echo "session top-up failed"
+          echo
+          sleep 21600
+        done
+
+  # Automatic HTTPS. Ports 80 and 443 are the only ones open to the internet.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  quran_academy_prod_data:
+  quran_academy_prod_reports:
+  caddy_data:
+  caddy_config:

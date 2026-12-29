@@ -247,7 +247,7 @@ export async function finalizeReport(
 
   const report = await prisma.monthlyReport.findUnique({
     where: { id },
-    include: { student: { select: { id: true, fullName: true } } },
+    include: { student: { select: { id: true, fullName: true, classLevel: true } } },
   });
   if (!report) throw new NotFoundError();
   if (report.status !== 'DRAFT') throw new ValidationError('This report is already finalized');

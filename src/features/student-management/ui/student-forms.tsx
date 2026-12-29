@@ -141,3 +141,67 @@ export function UnlinkParentButton({
     </span>
   );
 }
+
+export function EditStudentProfileForm({
+  student,
+}: {
+  student: {
+    id: string;
+    classLevel: string | null;
+    joinedOn: string | null;
+    dateOfBirth: string | null;
+  };
+}) {
+  const { error, busy, run } = useMutation();
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        void run(() =>
+          sendJson(`/api/students/${student.id}`, 'PATCH', {
+            classLevel: f.get('classLevel'),
+            joinedOn: f.get('joinedOn'),
+            dateOfBirth: f.get('dateOfBirth'),
+          }),
+        );
+      }}
+    >
+      <div>
+        <label htmlFor="student-class-level">Class / level</label>
+        <input
+          id="student-class-level"
+          name="classLevel"
+          maxLength={60}
+          defaultValue={student.classLevel ?? ''}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="student-joined">Joining date</label>
+        <input
+          id="student-joined"
+          name="joinedOn"
+          type="date"
+          defaultValue={student.joinedOn ?? ''}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label htmlFor="student-dob">Date of birth (teacher only)</label>
+        <input
+          id="student-dob"
+          name="dateOfBirth"
+          type="date"
+          defaultValue={student.dateOfBirth ?? ''}
+          className={inputClass}
+        />
+      </div>
+      <ErrorText message={error} />
+      <button disabled={busy} className={buttonClass}>
+        Save profile
+      </button>
+    </form>
+  );
+}

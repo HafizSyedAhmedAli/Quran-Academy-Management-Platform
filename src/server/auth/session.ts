@@ -4,6 +4,7 @@ import type { Actor } from '@/server/domain/access-policy';
 
 const SESSION_DAYS = 7;
 const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
+export const hashSessionToken = sha256;
 
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString('base64url');

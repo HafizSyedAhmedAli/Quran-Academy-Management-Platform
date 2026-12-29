@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireActor } from '@/server/auth/current-actor';
 import { listParents } from '@/server/students/teacher-queries';
-import { AddParentForm, ConsentForm } from '@/features/parent-management';
+import { AddParentForm, ConsentForm, ResetPasswordForm } from '@/features/parent-management';
 
 const CONSENT_LABEL = {
   UNKNOWN: 'not recorded',
@@ -38,6 +38,7 @@ export default async function TeacherParentsPage() {
                 WhatsApp opt-in: {CONSENT_LABEL[p.whatsappConsent]}
               </div>
               {p.whatsappNumber && <ConsentForm parentId={p.id} note={p.whatsappConsentNote} />}
+              <ResetPasswordForm parentId={p.id} />
             </li>
           ))}
         </ul>

@@ -1,0 +1,20 @@
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# The session top-up job is internal only.
+	handle /api/cron/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy app:3000
+	}
+}

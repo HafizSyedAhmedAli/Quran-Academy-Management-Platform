@@ -46,4 +46,17 @@ describe('buildReportSnapshot', () => {
     ).toBe(false);
     expect(reportSnapshotSchema.safeParse({}).success).toBe(false);
   });
+
+  it('still reads snapshots frozen before class level existed, and accepts one with a class level', () => {
+    const s = buildReportSnapshot(input);
+    expect(reportSnapshotSchema.safeParse(s).success).toBe(true);
+    expect(
+      reportSnapshotSchema.parse({ ...s, student: { ...s.student, classLevel: 'Grade 5' } }).student
+        .classLevel,
+    ).toBe('Grade 5');
+    expect(
+      reportSnapshotSchema.parse({ ...s, student: { ...s.student, classLevel: null } }).student
+        .classLevel,
+    ).toBeNull();
+  });
 });

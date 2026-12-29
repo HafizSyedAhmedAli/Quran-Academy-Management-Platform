@@ -10,7 +10,11 @@ const text = z.string().nullable();
 export const reportSnapshotSchema = z.object({
   schemaVersion: z.literal(1),
   version: int.min(1),
-  student: z.object({ id: z.string(), fullName: z.string() }),
+  student: z.object({
+    id: z.string(),
+    fullName: z.string(),
+    classLevel: z.string().nullable().optional(), // snapshots frozen earlier don't have it
+  }),
   academyName: z.string(),
   teacherName: z.string(),
   period: z.object({ year: int, month: int, label: z.string() }),
@@ -60,7 +64,7 @@ export type ReportSnapshot = z.infer<typeof reportSnapshotSchema>;
 
 /** Pure: everything the finalized report (and its PDF) is built from. Plain JSON only. */
 export function buildReportSnapshot(i: {
-  student: { id: string; fullName: string };
+  student: { id: string; fullName: string; classLevel?: string | null };
   academyName: string;
   teacherName: string;
   year: number;

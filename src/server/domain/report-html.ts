@@ -75,7 +75,7 @@ export function renderReportHtml(s: ReportSnapshot): string {
       : ' (estimated)';
 
   const section = (title: string, value: string | null) =>
-    `<h3>${escapeHtml(title)}</h3><div class="box">${text(value) || '<em>Nothing recorded this month.</em>'}</div>`;
+    `<h3>${escapeHtml(title)}</h3><div class="box" dir="auto">${text(value) || '<em>Nothing recorded this month.</em>'}</div>`;
 
   const rows =
     s.classLog.length === 0
@@ -83,8 +83,8 @@ export function renderReportHtml(s: ReportSnapshot): string {
       : s.classLog
           .map((r) =>
             r.attendance === 'PRESENT'
-              ? `<tr><td>${escapeHtml(formatLogDate(r.date))}</td><td>${cell(r.sabaqJadeed)}</td><td>${cell(r.tajweedDua)}</td><td>${cell(r.homeworkRemarks)}</td></tr>`
-              : `<tr><td>${escapeHtml(formatLogDate(r.date))}</td><td colspan="3"><em>${escapeHtml(ATTENDANCE_LABELS[r.attendance])}</em></td></tr>`,
+              ? `<tr><td>${escapeHtml(formatLogDate(r.date))}</td><td dir="auto">${cell(r.sabaqJadeed)}</td><td dir="auto">${cell(r.tajweedDua)}</td><td dir="auto">${cell(r.homeworkRemarks)}</td></tr>`
+              : `<tr><td>${escapeHtml(formatLogDate(r.date))}</td><td colspan="3" dir="auto"><em>${escapeHtml(ATTENDANCE_LABELS[r.attendance])}</em></td></tr>`,
           )
           .join('');
 
@@ -100,6 +100,7 @@ export function renderReportHtml(s: ReportSnapshot): string {
 <h2>Monthly Parent Report</h2>
 <table class="meta">
   <tr><th>Student</th><td>${escapeHtml(s.student.fullName)}</td></tr>
+  ${s.student.classLevel ? `<tr><th>Class / Level</th><td>${escapeHtml(s.student.classLevel)}</td></tr>` : ''}
   <tr><th>Month</th><td>${escapeHtml(s.period.label)}</td></tr>
   <tr><th>Teacher</th><td>${escapeHtml(s.teacherName)}</td></tr>
   <tr><th>Attendance</th><td>${escapeHtml(attendance)}</td></tr>
