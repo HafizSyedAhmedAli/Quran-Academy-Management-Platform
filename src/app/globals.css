@@ -24,3 +24,51 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Tailwind v4 leaves buttons with the default arrow cursor. */
+button:not(:disabled),
+select:not(:disabled),
+[role='button']:not([aria-disabled='true']) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Elements rise into place when the page loads, one after another. */
+  .rise {
+    animation: rise 0.7s ease-out backwards;
+  }
+
+  .float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  /* Sections lower down animate as they scroll into view, where the browser supports it. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
