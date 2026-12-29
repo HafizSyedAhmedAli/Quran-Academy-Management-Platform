@@ -14,7 +14,8 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'bun run dev',
+      // Not `bun run dev`: that also starts, migrates and seeds the dev database.
+      command: 'bunx next dev',
       url: 'http://localhost:3000',
       reuseExistingServer: !process.env.CI,
     },

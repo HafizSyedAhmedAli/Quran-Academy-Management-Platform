@@ -48,7 +48,7 @@ When(
     await page.getByLabel('Full name').fill(world.parentName);
     await page.getByLabel('Email').fill(world.parentEmail);
     await page.getByLabel('WhatsApp number').fill('+92 300 1234567');
-    await page.getByLabel('Temporary password').fill(PARENT_PASSWORD);
+    await page.getByLabel('Temporary password', { exact: true }).fill(PARENT_PASSWORD);
     await page.getByRole('button', { name: 'Add parent' }).click();
     await expect(
       page.getByTestId('parent-item').filter({ hasText: world.parentEmail }),
