@@ -20,6 +20,7 @@ export function AddParentForm() {
               fullName: f.get('fullName'),
               email: f.get('email'),
               whatsappNumber: f.get('whatsappNumber'),
+              phone: f.get('phone'),
               password: f.get('password'),
             }),
           () => form.reset(),
@@ -37,6 +38,10 @@ export function AddParentForm() {
       <label className="block">
         WhatsApp number
         <input name="whatsappNumber" placeholder="+923001234567" className={inputClass} />
+      </label>
+      <label className="block">
+        Phone (optional)
+        <input name="phone" placeholder="+923001234567" className={inputClass} />
       </label>
       <label className="block">
         Temporary password

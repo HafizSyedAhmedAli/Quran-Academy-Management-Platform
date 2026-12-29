@@ -28,6 +28,7 @@ export type ParentRow = {
   whatsappConsent: 'UNKNOWN' | 'OPTED_IN' | 'OPTED_OUT';
   whatsappConsentAt: Date | null;
   whatsappConsentNote: string | null;
+  phone: string | null;
 };
 
 export type ParentView = {
@@ -39,6 +40,7 @@ export type ParentView = {
   whatsappConsent: 'UNKNOWN' | 'OPTED_IN' | 'OPTED_OUT';
   whatsappConsentAt: Date | null;
   whatsappConsentNote: string | null;
+  phone: string | null;
 };
 
 export function toParentView(p: ParentRow): ParentView {
@@ -51,5 +53,6 @@ export function toParentView(p: ParentRow): ParentView {
     whatsappConsent: p.whatsappConsent,
     whatsappConsentAt: p.whatsappConsentAt,
     whatsappConsentNote: p.whatsappConsentNote,
+    phone: p.phone,
   };
 }

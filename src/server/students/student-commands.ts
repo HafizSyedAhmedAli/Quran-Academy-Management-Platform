@@ -1,23 +1,72 @@
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
-import { NotFoundError } from '@/server/domain/errors';
+import { NotFoundError, ValidationError } from '@/server/domain/errors';
+import { fromDbDate, toDbDate } from '@/server/domain/local-date';
 import { studentCreateSchema, studentUpdateSchema } from '@/server/domain/people-schemas';
+import { todayOf, type Clock } from '@/server/schedules/shared';
 import { parseId, requireTeacher, studentSelect } from './shared';
 import type { StudentView } from './student-queries';
 
-const audit = (actor: Actor, action: string, entityId: string) => ({
+type AuditItem = { action: string; metadata?: Record<string, string> };
+const auditRow = (actor: Actor, studentId: string, item: AuditItem) => ({
   actorId: actor.userId,
-  action,
+  action: item.action,
   entity: 'Student',
-  entityId,
+  entityId: studentId,
+  ...(item.metadata ? { metadata: item.metadata } : {}),
 });
 
-export async function createStudent(actor: Actor, input: unknown): Promise<StudentView> {
+type ProfileInput = {
+  classLevel?: string | null;
+  joinedOn?: string | null;
+  dateOfBirth?: string | null;
+};
+type ProfileRow = { classLevel: string | null; joinedOn: Date | null; dateOfBirth: Date | null };
+
+const toDate = (value: string | null) => (value === null ? null : toDbDate(value));
+
+function profileData(data: ProfileInput) {
+  return {
+    ...(data.classLevel !== undefined ? { classLevel: data.classLevel } : {}),
+    ...(data.joinedOn !== undefined ? { joinedOn: toDate(data.joinedOn) } : {}),
+    ...(data.dateOfBirth !== undefined ? { dateOfBirth: toDate(data.dateOfBirth) } : {}),
+  };
+}
+
+function changedProfileFields(existing: ProfileRow, data: ProfileInput): string[] {
+  const day = (d: Date | null) => (d ? fromDbDate(d) : null);
+  const changed: string[] = [];
+  if (data.classLevel !== undefined && data.classLevel !== existing.classLevel)
+    changed.push('classLevel');
+  if (data.joinedOn !== undefined && data.joinedOn !== day(existing.joinedOn))
+    changed.push('joinedOn');
+  if (data.dateOfBirth !== undefined && data.dateOfBirth !== day(existing.dateOfBirth))
+    changed.push('dateOfBirth');
+  return changed;
+}
+
+function assertDateOfBirth(dateOfBirth: string | null | undefined, clock: Clock): void {
+  if (dateOfBirth && dateOfBirth > todayOf(clock)) {
+    throw new ValidationError('Date of birth cannot be in the future');
+  }
+}
+
+export async function createStudent(
+  actor: Actor,
+  input: unknown,
+  clock: Clock = {},
+): Promise<StudentView> {
   requireTeacher(actor);
   const data = studentCreateSchema.parse(input);
+  assertDateOfBirth(data.dateOfBirth, clock);
   return prisma.$transaction(async (tx) => {
-    const student = await tx.student.create({ data, select: studentSelect });
-    await tx.auditEvent.create({ data: audit(actor, 'student.created', student.id) });
+    const student = await tx.student.create({
+      data: { fullName: data.fullName, ...profileData(data) },
+      select: studentSelect,
+    });
+    await tx.auditEvent.create({
+      data: auditRow(actor, student.id, { action: 'student.created' }),
+    });
     return student;
   });
 }
@@ -26,24 +75,43 @@ export async function updateStudent(
   actor: Actor,
   studentId: string,
   input: unknown,
+  clock: Clock = {},
 ): Promise<StudentView> {
   requireTeacher(actor);
   const id = parseId(studentId);
   const data = studentUpdateSchema.parse(input);
-  return prisma.$transaction(async (tx) => {
-    const existing = await tx.student.findUnique({ where: { id }, select: studentSelect });
-    if (!existing) throw new NotFoundError();
-    const updated = await tx.student.update({ where: { id }, data, select: studentSelect });
+  assertDateOfBirth(data.dateOfBirth, clock);
 
-    const actions: string[] = [];
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.student.findUnique({
+      where: { id },
+      select: { ...studentSelect, classLevel: true, joinedOn: true, dateOfBirth: true },
+    });
+    if (!existing) throw new NotFoundError();
+
+    const updated = await tx.student.update({
+      where: { id },
+      data: {
+        ...(data.fullName !== undefined ? { fullName: data.fullName } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+        ...profileData(data),
+      },
+      select: studentSelect,
+    });
+
+    const events: AuditItem[] = [];
     if (data.fullName !== undefined && data.fullName !== existing.fullName) {
-      actions.push('student.updated');
+      events.push({ action: 'student.updated' });
     }
     if (data.isActive !== undefined && data.isActive !== existing.isActive) {
-      actions.push(data.isActive ? 'student.reactivated' : 'student.deactivated');
+      events.push({ action: data.isActive ? 'student.reactivated' : 'student.deactivated' });
     }
-    if (actions.length > 0) {
-      await tx.auditEvent.createMany({ data: actions.map((a) => audit(actor, a, id)) });
+    const fields = changedProfileFields(existing, data);
+    if (fields.length > 0) {
+      events.push({ action: 'student.profile_updated', metadata: { fields: fields.join(',') } });
+    }
+    if (events.length > 0) {
+      await tx.auditEvent.createMany({ data: events.map((e) => auditRow(actor, id, e)) });
     }
     return updated;
   });
@@ -64,7 +132,7 @@ export async function linkParent(actor: Actor, studentId: string, parentId: stri
     });
     if (existing) return;
     await tx.studentParent.create({ data: { studentId: sid, parentId: pid } });
-    await tx.auditEvent.create({ data: audit(actor, 'student.parent_linked', sid) });
+    await tx.auditEvent.create({ data: auditRow(actor, sid, { action: 'student.parent_linked' }) });
   });
 }
 
@@ -81,7 +149,9 @@ export async function unlinkParent(
       where: { studentId: sid, parentId: pid },
     });
     if (count > 0) {
-      await tx.auditEvent.create({ data: audit(actor, 'student.parent_unlinked', sid) });
+      await tx.auditEvent.create({
+        data: auditRow(actor, sid, { action: 'student.parent_unlinked' }),
+      });
     }
   });
 }

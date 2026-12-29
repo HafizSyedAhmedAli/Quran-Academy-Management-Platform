@@ -9,6 +9,7 @@ import {
 } from '@/server/students/teacher-queries';
 import {
   EditStudentForm,
+  EditStudentProfileForm,
   LinkParentForm,
   StudentActiveToggle,
   UnlinkParentButton,
@@ -52,6 +53,7 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
       </Link>
 
       <EditStudentForm student={student} />
+      <EditStudentProfileForm student={student} />
       <StudentActiveToggle student={student} />
 
       <section className="space-y-3">

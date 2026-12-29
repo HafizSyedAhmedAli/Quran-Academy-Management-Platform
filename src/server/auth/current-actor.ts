@@ -15,3 +15,9 @@ export async function requireActor(role: Role): Promise<Actor> {
   if (actor.role !== role) redirect(actor.role === 'TEACHER' ? '/teacher' : '/parent');
   return actor;
 }
+
+export async function requireSignedIn(): Promise<Actor> {
+  const actor = await currentActor();
+  if (!actor) redirect('/login');
+  return actor;
+}

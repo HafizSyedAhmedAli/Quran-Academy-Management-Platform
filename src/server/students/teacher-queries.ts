@@ -1,6 +1,7 @@
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
 import { NotFoundError } from '@/server/domain/errors';
+import { fromDbDate, type LocalDate } from '@/server/domain/local-date';
 import {
   parentInclude,
   parseId,
@@ -14,6 +15,9 @@ export type StudentDetail = {
   id: string;
   fullName: string;
   isActive: boolean;
+  classLevel: string | null;
+  joinedOn: LocalDate | null;
+  dateOfBirth: LocalDate | null;
   parents: ParentView[];
 };
 
@@ -23,6 +27,9 @@ const studentWithParents = {
   id: true,
   fullName: true,
   isActive: true,
+  classLevel: true,
+  joinedOn: true,
+  dateOfBirth: true,
   parents: {
     select: { parent: { include: parentInclude } },
     orderBy: { createdAt: 'asc' },
@@ -33,6 +40,9 @@ type StudentRow = {
   id: string;
   fullName: string;
   isActive: boolean;
+  classLevel: string | null;
+  joinedOn: Date | null;
+  dateOfBirth: Date | null;
   parents: { parent: ParentRow }[];
 };
 
@@ -40,6 +50,9 @@ const toDetail = (r: StudentRow): StudentDetail => ({
   id: r.id,
   fullName: r.fullName,
   isActive: r.isActive,
+  classLevel: r.classLevel,
+  joinedOn: r.joinedOn ? fromDbDate(r.joinedOn) : null,
+  dateOfBirth: r.dateOfBirth ? fromDbDate(r.dateOfBirth) : null,
   parents: r.parents.map((l) => toParentView(l.parent)),
 });
 

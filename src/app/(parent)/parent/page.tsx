@@ -5,6 +5,7 @@ import { StudentList } from '@/entities/student';
 import { SessionList } from '@/entities/session';
 import { LogoutButton } from '@/features/authentication';
 import { APP_TIMEZONE } from '@/shared/config/app';
+import Link from 'next/link';
 
 export default async function ParentHome() {
   const actor = await requireActor('PARENT');
@@ -21,6 +22,9 @@ export default async function ParentHome() {
         <p className="text-sm text-gray-600">Times are in {APP_TIMEZONE}.</p>
         <SessionList sessions={sessions} />
       </section>
+      <Link className="underline" href="/account">
+        Change password
+      </Link>
       <LogoutButton />
     </main>
   );

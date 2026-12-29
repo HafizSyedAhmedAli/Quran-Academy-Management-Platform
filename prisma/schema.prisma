@@ -34,6 +34,7 @@ model Parent {
     whatsappConsent     WhatsappConsent @default(UNKNOWN)
   whatsappConsentAt   DateTime?       @db.Timestamptz(3)
   whatsappConsentNote String?
+    phone String?
   deliveries          ReportDelivery[]
   user           User            @relation(fields: [userId], references: [id], onDelete: Restrict)
   students       StudentParent[]
@@ -46,6 +47,9 @@ model Student {
   isActive       Boolean         @default(true)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
+    classLevel  String?
+  joinedOn    DateTime? @db.Date
+  dateOfBirth DateTime? @db.Date
   parents        StudentParent[]
   classSchedules ClassSchedule[]
   reports MonthlyReport[]

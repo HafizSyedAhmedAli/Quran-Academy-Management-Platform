@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.github
+.husky
+.env*
+!.env.example
+.private-storage
+backups
+test-results
+playwright-report
+.features-gen

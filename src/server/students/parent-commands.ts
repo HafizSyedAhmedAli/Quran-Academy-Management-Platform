@@ -35,7 +35,12 @@ export async function createParent(actor: Actor, input: unknown): Promise<Parent
         data: { email: data.email, passwordHash, role: 'PARENT' },
       });
       const parent = await tx.parent.create({
-        data: { userId: user.id, fullName: data.fullName, whatsappNumber: data.whatsappNumber },
+        data: {
+          userId: user.id,
+          fullName: data.fullName,
+          whatsappNumber: data.whatsappNumber,
+          phone: data.phone,
+        },
         include: parentInclude,
       });
       await tx.auditEvent.create({ data: audit(actor, 'parent.created', parent.id) });

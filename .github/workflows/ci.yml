@@ -93,3 +93,11 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx prisma generate
       - run: bun run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target runner -t quran-academy-app:ci .
+      - run: docker build --target tools -t quran-academy-tools:ci .

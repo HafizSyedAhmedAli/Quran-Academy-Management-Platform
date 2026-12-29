@@ -73,6 +73,73 @@ describe('parentUpdateSchema', () => {
     expect(parentUpdateSchema.parse({ fullName: 'A' })).toEqual({
       fullName: 'A',
       whatsappNumber: null,
+      phone: null,
     });
+  });
+});
+
+describe('student profile fields', () => {
+  it('accepts a class level and dates when creating, and treats blanks as empty', () => {
+    expect(
+      studentCreateSchema.parse({
+        fullName: 'Ali',
+        classLevel: '  Grade 5 ',
+        joinedOn: '2026-09-01',
+        dateOfBirth: '2015-03-02',
+      }),
+    ).toMatchObject({
+      fullName: 'Ali',
+      classLevel: 'Grade 5',
+      joinedOn: '2026-09-01',
+      dateOfBirth: '2015-03-02',
+    });
+
+    expect(
+      studentCreateSchema.parse({
+        fullName: 'Ali',
+        classLevel: '  ',
+        joinedOn: '',
+        dateOfBirth: null,
+      }),
+    ).toMatchObject({ classLevel: null, joinedOn: null, dateOfBirth: null });
+  });
+
+  it('update: leaves omitted fields alone and clears blank ones', () => {
+    expect(studentUpdateSchema.parse({ classLevel: 'Grade 6' })).toEqual({ classLevel: 'Grade 6' });
+    expect(studentUpdateSchema.parse({ classLevel: '', joinedOn: null, dateOfBirth: '' })).toEqual({
+      classLevel: null,
+      joinedOn: null,
+      dateOfBirth: null,
+    });
+  });
+
+  it('rejects over-long class levels and impossible dates', () => {
+    expect(
+      studentCreateSchema.safeParse({ fullName: 'Ali', classLevel: 'x'.repeat(61) }).success,
+    ).toBe(false);
+    expect(studentCreateSchema.safeParse({ fullName: 'Ali', joinedOn: '2026-02-30' }).success).toBe(
+      false,
+    );
+    expect(studentUpdateSchema.safeParse({ dateOfBirth: 'yesterday' }).success).toBe(false);
+  });
+
+  it('still rejects an update that changes nothing', () => {
+    expect(studentUpdateSchema.safeParse({}).success).toBe(false);
+    expect(studentUpdateSchema.safeParse({ classLevel: undefined }).success).toBe(false);
+  });
+});
+
+describe('parent phone', () => {
+  const base = { fullName: 'Ayesha', email: 'a@example.com', password: 'Sup3r#Secret-pw' };
+
+  it('is normalized like the WhatsApp number, and blank means none', () => {
+    expect(parentCreateSchema.parse({ ...base, phone: ' +92 300 7654321 ' }).phone).toBe(
+      '+923007654321',
+    );
+    expect(parentCreateSchema.parse({ ...base, phone: '' }).phone).toBeNull();
+    expect(parentCreateSchema.parse(base).phone).toBeNull();
+  });
+  it('rejects numbers that are not international', () => {
+    expect(parentCreateSchema.safeParse({ ...base, phone: '0300 7654321' }).success).toBe(false);
   });
 });
