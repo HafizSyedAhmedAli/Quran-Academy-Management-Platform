@@ -117,7 +117,7 @@ export default async function Home() {
             src={hero}
             alt="An open Quran on a wooden stand, with a mosque and a lantern behind it"
             priority
-            className="float pointer-events-none mx-auto w-full max-w-xl [mask-image:linear-gradient(to_right,transparent,black_18%,black_92%,transparent),linear-gradient(to_bottom,black_80%,transparent)] [mask-composite:intersect] lg:absolute lg:top-0 lg:right-0 lg:w-[55%] lg:max-w-none"
+            className="pointer-events-none mx-auto w-full max-w-xl [mask-image:linear-gradient(to_right,transparent,black_18%,black_92%,transparent),linear-gradient(to_bottom,black_80%,transparent)] [mask-composite:intersect] lg:absolute lg:top-0 lg:right-0 lg:w-[55%] lg:max-w-none"
           />
           <div className="relative max-w-2xl space-y-6">
             <div

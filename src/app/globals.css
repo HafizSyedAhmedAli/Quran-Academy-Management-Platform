@@ -43,12 +43,6 @@ button:disabled {
   }
 }
 
-@keyframes float {
-  50% {
-    translate: 0 -0.6rem;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -57,10 +51,6 @@ button:disabled {
   /* Elements rise into place when the page loads, one after another. */
   .rise {
     animation: rise 0.7s ease-out backwards;
-  }
-
-  .float {
-    animation: float 6s ease-in-out infinite;
   }
 
   /* Sections lower down animate as they scroll into view, where the browser supports it. */
