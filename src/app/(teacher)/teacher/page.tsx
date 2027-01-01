@@ -1,59 +1,10 @@
-import Link from 'next/link';
 import { requireActor } from '@/server/auth/current-actor';
 import { ensureUpcomingSessions } from '@/server/schedules/schedule-commands';
 import { listDashboardStudents } from '@/server/students/dashboard-queries';
 import { formatSessionStart } from '@/entities/session';
-import { LogoutButton } from '@/features/authentication';
 import { StudentDirectory } from '@/features/student-management';
 import { SiteShell } from '../../_site/site-shell';
-
-function Icon({ d, className = 'size-6' }: { d: string; className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const TABS = [
-  {
-    label: 'Students',
-    href: '/teacher/students',
-    icon: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v5c3 3 9 3 12 0v-5M22 9v6',
-  },
-  {
-    label: 'Parents',
-    href: '/teacher/parents',
-    icon: 'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM3 20c0-8 12-8 12 0M16 5a3 3 0 0 1 0 6M17 14c3 .5 4 2.500 4 6',
-  },
-  {
-    label: 'Upcoming classes',
-    href: '/teacher/schedule',
-    icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1',
-  },
-  {
-    label: 'Integrations',
-    href: '/teacher/integrations',
-    icon: 'M4 20h16M6 20v-6h2v6M11 20V9h2v11M16 20V4h2v16',
-  },
-  {
-    label: 'Account',
-    href: '/account',
-    icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 20c0-8 14-8 14 0Z',
-  },
-];
-
-const tab =
-  'flex items-center justify-center gap-3 rounded-full px-6 py-4 font-semibold whitespace-nowrap transition';
+import { Icon, TeacherTabs } from '../_components/teacher-page';
 
 export default async function TeacherHome() {
   const actor = await requireActor('TEACHER');
@@ -85,22 +36,7 @@ export default async function TeacherHome() {
           </div>
         </header>
 
-        <div className="rise mx-auto flex w-fit max-w-full flex-wrap justify-center divide-white/20 rounded-4xl border border-white/25 bg-[#052d1f]/90 [animation-delay:100ms] xl:flex-nowrap xl:divide-x">
-          <nav aria-label="Dashboard" className="contents">
-            {TABS.map((t, i) => (
-              <Link
-                key={t.href}
-                href={t.href}
-                className={`${tab} ${i === 0 ? 'bg-[#e6c158] text-[#06281b] hover:brightness-110' : 'hover:bg-white/10'}`}
-              >
-                <Icon d={t.icon} /> {t.label}
-              </Link>
-            ))}
-          </nav>
-          <LogoutButton className={`${tab} hover:bg-white/10`}>
-            <Icon d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4" /> Log out
-          </LogoutButton>
-        </div>
+        <TeacherTabs active="/teacher/students" />
 
         <section className="rise rounded-3xl border border-emerald-400/50 bg-gradient-to-br from-[#0a3f2a] via-[#052d1f] to-[#073a27] p-5 shadow-2xl [animation-delay:200ms] sm:p-9">
           <StudentDirectory

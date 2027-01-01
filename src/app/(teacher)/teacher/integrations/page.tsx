@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { requireActor } from '@/server/auth/current-actor';
 import { getIntegrationStatus } from '@/server/integrations/status';
 import { DisconnectGoogleButton } from '@/features/integrations';
+import { TeacherPage, panel } from '../../_components/teacher-page';
 
 const MESSAGES: Record<string, string> = {
   connected: 'Google is connected.',
@@ -19,18 +19,18 @@ export default async function IntegrationsPage({
   const status = await getIntegrationStatus(actor);
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <Link className="underline" href="/teacher">
-        ← Dashboard
-      </Link>
-      <h1 className="text-2xl font-semibold">Integrations</h1>
+    <TeacherPage
+      active="/teacher/integrations"
+      title="Integrations"
+      intro={'Connect Google Meet and check WhatsApp.'}
+    >
       {flash && MESSAGES[flash] && (
         <p role="status" data-testid="integration-flash">
           {MESSAGES[flash]}
         </p>
       )}
 
-      <section className="space-y-2 rounded border p-3">
+      <section className={`rise ${panel} space-y-3`}>
         <h2 className="text-xl font-semibold">Google Meet</h2>
         {!status.google.configured ? (
           <p>Not configured. Set the GOOGLE_* environment variables.</p>
@@ -51,7 +51,7 @@ export default async function IntegrationsPage({
         )}
       </section>
 
-      <section className="space-y-2 rounded border p-3">
+      <section className={`rise ${panel} space-y-3`}>
         <h2 className="text-xl font-semibold">WhatsApp</h2>
         {status.whatsapp.configured ? (
           <p data-testid="whatsapp-status">
@@ -65,6 +65,6 @@ export default async function IntegrationsPage({
           </p>
         )}
       </section>
-    </main>
+    </TeacherPage>
   );
 }
