@@ -40,3 +40,13 @@ export async function listStudentsForActor(actor: Actor): Promise<StudentView[]>
     orderBy: { fullName: 'asc' },
   });
 }
+
+// The day the student joined, falling back to when the record was created.
+export async function getStudentMemberSince(actor: Actor, studentId: string): Promise<Date> {
+  const { id } = await getStudentForActor(actor, studentId);
+  const row = await prisma.student.findUniqueOrThrow({
+    where: { id },
+    select: { joinedOn: true, createdAt: true },
+  });
+  return row.joinedOn ?? row.createdAt;
+}
