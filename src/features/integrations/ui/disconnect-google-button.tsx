@@ -3,7 +3,7 @@ import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
 import { ErrorText } from '@/shared/ui/error-text';
 
-export function DisconnectGoogleButton() {
+export function DisconnectGoogleButton({ className = 'underline' }: { className?: string }) {
   const { error, busy, run } = useMutation();
   return (
     <div className="space-y-1">
@@ -11,7 +11,7 @@ export function DisconnectGoogleButton() {
       <button
         type="button"
         disabled={busy}
-        className="underline"
+        className={className}
         onClick={() => void run(() => sendJson('/api/google/disconnect', 'POST'))}
       >
         Disconnect Google
