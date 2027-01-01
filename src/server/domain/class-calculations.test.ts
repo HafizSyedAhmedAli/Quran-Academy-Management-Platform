@@ -3,6 +3,7 @@ import {
   calculateAttendance,
   calculateTeachingTime,
   type TeachingSession,
+  attendanceRate,
 } from './class-calculations';
 
 describe('calculateAttendance', () => {
@@ -95,5 +96,16 @@ describe('calculateTeachingTime', () => {
   it('reproduces the plan example: 18 classes of 30 minutes = 540 minutes', () => {
     const r = calculateTeachingTime(Array.from({ length: 18 }, () => session()));
     expect(r.totalMinutes).toBe(540);
+  });
+});
+
+describe('attendanceRate', () => {
+  it('counts only held classes', () => {
+    expect(attendanceRate(['PRESENT', 'PRESENT', 'STUDENT_ABSENT', 'TEACHER_LEAVE'])).toBe(67);
+  });
+
+  it('is null when no class has been held', () => {
+    expect(attendanceRate([])).toBeNull();
+    expect(attendanceRate(['CANCELLED'])).toBeNull();
   });
 });

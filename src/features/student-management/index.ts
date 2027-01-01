@@ -6,3 +6,4 @@ export {
   UnlinkParentButton,
   EditStudentProfileForm,
 } from './ui/student-forms';
+export { StudentDirectory } from './ui/student-directory';

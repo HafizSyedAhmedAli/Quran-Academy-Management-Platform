@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
 import { listStudentHistoryForActor } from '@/server/classes/class-queries';
+import { attendanceRate } from '@/server/domain/class-calculations';
 import { NotFoundError } from '@/server/domain/errors';
 import { getProgressOverview } from '@/server/progress/progress-queries';
 import { listReportsForStudent } from '@/server/reports/report-queries';
@@ -67,10 +68,7 @@ export default async function ParentStudentPage({ params }: { params: Promise<{ 
   }
   const { student, entries } = history;
 
-  // Share of held classes the student attended. Leave and cancellations are not counted.
-  const present = entries.filter((e) => e.attendance === 'PRESENT').length;
-  const held = present + entries.filter((e) => e.attendance === 'STUDENT_ABSENT').length;
-  const attendanceRate = held === 0 ? null : Math.round((present / held) * 100);
+  const rate = attendanceRate(entries.map((e) => e.attendance));
 
   const facts = [
     {
@@ -145,24 +143,24 @@ export default async function ParentStudentPage({ params }: { params: Promise<{ 
 
           <div className="mt-6">
             <p id="attendance-label">Attendance</p>
-            {attendanceRate === null ? (
+            {rate === null ? (
               <p className="text-white/70">No classes recorded yet.</p>
             ) : (
               <div className="mt-2 flex items-center gap-4">
                 <div
                   role="progressbar"
                   aria-labelledby="attendance-label"
-                  aria-valuenow={attendanceRate}
+                  aria-valuenow={rate}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   className="h-3 flex-1 overflow-hidden rounded-full bg-emerald-900"
                 >
                   <div
                     className="h-full rounded-full bg-emerald-400"
-                    style={{ width: `${attendanceRate}%` }}
+                    style={{ width: `${rate}%` }}
                   />
                 </div>
-                <span className="font-semibold">{attendanceRate}%</span>
+                <span className="font-semibold">{rate}%</span>
               </div>
             )}
           </div>

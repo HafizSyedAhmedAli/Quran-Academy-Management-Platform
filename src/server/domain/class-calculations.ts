@@ -58,3 +58,13 @@ export function calculateTeachingTime(sessions: readonly TeachingSession[]): {
     isEstimated: estimatedSessions > 0,
   };
 }
+
+/**
+ * Share of held classes the student attended, as a whole percentage. Leave, cancellations and
+ * reschedules are not counted. Null when no class has been held.
+ */
+export function attendanceRate(statuses: readonly string[]): number | null {
+  const present = statuses.filter((s) => s === 'PRESENT').length;
+  const held = present + statuses.filter((s) => s === 'STUDENT_ABSENT').length;
+  return held === 0 ? null : Math.round((present / held) * 100);
+}

@@ -1,18 +1,24 @@
 'use client';
 import { useRouter } from 'next/navigation';
 
-export function LogoutButton() {
+export function LogoutButton({
+  className = 'underline',
+  children = 'Log out',
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
   const router = useRouter();
   return (
     <button
-      className="underline"
+      className={className}
       onClick={async () => {
         await fetch('/api/auth/logout', { method: 'POST' });
         router.replace('/login');
         router.refresh();
       }}
     >
-      Log out
+      {children}
     </button>
   );
 }
