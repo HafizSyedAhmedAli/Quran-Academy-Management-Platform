@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { get, put } from '@vercel/blob';
 
 export interface ReportStorage {
   put(key: string, bytes: Uint8Array): Promise<void>;
@@ -40,7 +41,35 @@ export function createLocalReportStorage(baseDir: string): ReportStorage {
   };
 }
 
+/** Private Vercel Blob store, for hosts without a lasting disk. */
+export function createBlobReportStorage(): ReportStorage {
+  const check = (key: string) => {
+    if (!KEY.test(key)) throw new Error('Invalid storage key');
+  };
+  return {
+    async put(key, bytes) {
+      check(key);
+      await put(key, Buffer.from(bytes), {
+        access: 'private',
+        allowOverwrite: true,
+        contentType: 'application/pdf',
+      });
+    },
+    async get(key) {
+      check(key);
+      const found = await get(key, { access: 'private' });
+      if (!found?.stream) return null;
+      return new Uint8Array(await new Response(found.stream).arrayBuffer());
+    },
+  };
+}
+
 export function getReportStorage(): ReportStorage {
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
+    return createBlobReportStorage();
+  }
+  // A Vercel function's disk is temporary, so writing there would silently lose reports.
+  if (process.env.VERCEL) throw new Error('Connect a private Vercel Blob store to this project');
   const dir = process.env.REPORT_STORAGE_DIR ?? '.private-storage';
   return createLocalReportStorage(path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir));
 }
