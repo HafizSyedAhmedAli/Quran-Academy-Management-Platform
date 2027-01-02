@@ -10,7 +10,7 @@ export function AddStudentForm() {
   const { error, busy, run } = useMutation();
   return (
     <form
-      className="space-y-3"
+      className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -21,12 +21,24 @@ export function AddStudentForm() {
         );
       }}
     >
-      <label className="block">
-        Full name
-        <input name="fullName" required maxLength={120} className={inputClass} />
+      <label className="block font-semibold">
+        Full name <span aria-hidden="true">*</span>
+        <input
+          name="fullName"
+          required
+          maxLength={120}
+          placeholder="Enter student's full name..."
+          className="mt-2 w-full rounded-xl border border-white/30 bg-black/20 px-5 py-3 font-normal outline-none placeholder:text-white/55 focus:border-[#e6c158] focus:ring-2 focus:ring-[#e6c158]/40"
+        />
       </label>
       <ErrorText message={error} />
-      <button disabled={busy} className={buttonClass}>
+      <button
+        disabled={busy}
+        className="flex items-center gap-3 rounded-full bg-[#e6c158] px-8 py-3 font-semibold text-[#06281b] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50"
+      >
+        <span aria-hidden="true" className="text-xl leading-none">
+          +
+        </span>
         Add student
       </button>
     </form>
