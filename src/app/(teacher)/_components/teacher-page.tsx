@@ -1,23 +1,9 @@
 import Link from 'next/link';
+import { Icon } from '@/shared/ui/icon';
 import { LogoutButton } from '@/features/authentication';
 import { SiteShell } from '../../_site/site-shell';
 
-export function Icon({ d, className = 'size-6' }: { d: string; className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
+export { Icon };
 
 const TABS = [
   {
