@@ -85,17 +85,17 @@ export function OpenReportForm({
       <ErrorText message={error} />
       <button
         disabled={busy}
-        className="flex items-center justify-center gap-4 rounded-full bg-[#e6c158] px-16 py-3.5 text-lg font-semibold text-[#052218] transition hover:-translate-y-0.5 hover:brightness-110 disabled:opacity-50"
+        className="flex items-center justify-center gap-5 h-[3.75rem] w-full rounded-full bg-gradient-to-r from-[#ffd95e] to-[#f5c04a] text-xl font-semibold text-[#06140d] shadow-lg shadow-black/30 transition hover:-translate-y-0.5 hover:brightness-105 sm:w-[19rem] disabled:opacity-50"
       >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-6"
+          className="size-8"
         >
           <path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9" />
         </svg>
