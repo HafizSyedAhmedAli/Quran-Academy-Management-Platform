@@ -23,7 +23,7 @@
     "test:e2e:headed": "dotenv-cli -e .env.test -- bddgen && dotenv-cli -e .env.test -- playwright test --headed --workers=1",
     "test:e2e:wip": "dotenv-cli -e .env.test -- bddgen && dotenv-cli -e .env.test -- playwright test --grep-invert @wip",
     "db:dev:seed": "dotenv-cli -e .env -- bun scripts/seed.ts",
-    "db:dev:seed-reports": "dotenv -e .env -- bun scripts/seed-reports.ts",
+    "db:dev:seed-reports": "dotenv-cli -e .env -- bun scripts/seed-reports.ts",
     "prod:up": "docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build",
     "prod:down": "docker compose -f docker-compose.prod.yml --env-file .env.production down",
     "prod:logs": "docker compose -f docker-compose.prod.yml --env-file .env.production logs -f app cron",

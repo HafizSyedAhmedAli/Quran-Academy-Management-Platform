@@ -1,5 +1,6 @@
 export {
   AddScheduleForm,
+  ChangeScheduleForm,
   SkipDateForm,
   EndScheduleForm,
   RemoveExceptionButton,

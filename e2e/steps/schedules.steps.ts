@@ -73,6 +73,7 @@ When('the teacher skips the class on that date', async ({ page, world }) => {
   await page.goto('/teacher/students');
   await page.getByRole('link', { name }).click();
   await page.getByRole('link', { name: 'Manage schedule' }).click();
+  await page.getByText('✎ Edit').click();
   await page.getByLabel('Date to skip').fill(tomorrow());
   await page.getByRole('button', { name: 'Skip date' }).click();
   await expect(page.getByTestId('exception-item')).toHaveCount(1);
