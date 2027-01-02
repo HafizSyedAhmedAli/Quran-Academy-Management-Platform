@@ -21,7 +21,10 @@ export type StudentDetail = {
   parents: ParentView[];
 };
 
-export type ParentListItem = ParentView & { students: { id: string; fullName: string }[] };
+export type ParentListItem = ParentView & {
+  createdAt: Date;
+  students: { id: string; fullName: string }[];
+};
 
 const studentWithParents = {
   id: true,
@@ -84,5 +87,9 @@ export async function listParents(actor: Actor): Promise<ParentListItem[]> {
     },
     orderBy: { fullName: 'asc' },
   });
-  return rows.map((r) => ({ ...toParentView(r), students: r.students.map((l) => l.student) }));
+  return rows.map((r) => ({
+    ...toParentView(r),
+    createdAt: r.createdAt,
+    students: r.students.map((l) => l.student),
+  }));
 }
