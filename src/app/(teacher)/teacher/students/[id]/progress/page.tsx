@@ -83,7 +83,7 @@ export default async function TeacherProgressPage({ params }: { params: Promise<
             </div>
           </header>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-4">
             {PROGRESS_CATEGORY_OPTIONS.map((c) => {
               const recorded = lines[c.value] ?? [];
               const ongoing = recorded.some((l) => l.endsWith('in progress'));
