@@ -21,6 +21,7 @@ export type ReportListItem = {
   version: number;
   status: 'DRAFT' | 'FINALIZED';
   finalizedAt: Date | null;
+  updatedAt: Date;
 };
 
 export type ReportDetail =
@@ -69,6 +70,7 @@ export async function listReportsForStudent(
       version: r.version,
       status: r.status,
       finalizedAt: r.finalizedAt,
+      updatedAt: r.updatedAt,
     }));
 }
 

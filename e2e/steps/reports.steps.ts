@@ -95,7 +95,7 @@ When(
     await page.goto('/teacher/students');
     await page.getByRole('link', { name: unique(world, name) }).click();
     await page.getByRole('link', { name: 'Reports', exact: true }).click();
-    await page.getByLabel('Month').fill(monthKey(year, month));
+    await page.getByLabel('Month').selectOption(monthKey(year, month));
     await page.getByRole('button', { name: 'Open report' }).click();
     await page.waitForURL('**/teacher/reports/*');
     await expect(page.getByTestId('report-status')).toHaveText('DRAFT');
