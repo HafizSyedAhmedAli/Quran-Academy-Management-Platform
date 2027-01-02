@@ -18,7 +18,7 @@ When(
         res.request().method() === 'PATCH' &&
         /^\/api\/students\/[^/]+$/.test(new URL(res.url()).pathname),
     );
-    await page.getByRole('button', { name: 'Save profile' }).click();
+    await page.getByRole('button', { name: 'Save changes' }).click();
     expect((await saved).ok()).toBe(true);
   },
 );
