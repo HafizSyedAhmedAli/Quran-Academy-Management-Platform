@@ -21,6 +21,7 @@ export type SessionView = {
   localDate: LocalDate;
   startsAt: Date;
   endsAt: Date;
+  meetUrl?: string | null; // teacher only
 };
 
 export async function listSchedulesForStudent(
@@ -66,6 +67,7 @@ export async function listUpcomingSessionsForActor(
       localDate: true,
       startsAt: true,
       endsAt: true,
+      meetUrl: actor.role === 'TEACHER',
       schedule: { select: { student: { select: { fullName: true } } } },
     },
     orderBy: { startsAt: 'asc' },
@@ -79,5 +81,6 @@ export async function listUpcomingSessionsForActor(
     localDate: fromDbDate(r.localDate),
     startsAt: r.startsAt,
     endsAt: r.endsAt,
+    ...(actor.role === 'TEACHER' && { meetUrl: r.meetUrl }),
   }));
 }
