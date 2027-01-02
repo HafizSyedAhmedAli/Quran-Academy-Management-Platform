@@ -4,4 +4,3 @@ export {
   progressCategoryLabel,
   progressStatusLabel,
 } from './lib/labels';
-export { ProgressSummaryView } from './ui/progress-summary';
