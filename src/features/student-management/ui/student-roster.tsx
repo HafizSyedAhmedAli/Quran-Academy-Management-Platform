@@ -1,10 +1,9 @@
 'use client';
+import { ArrowRight, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
 
 type Row = { id: string; fullName: string; isActive: boolean; classLevel: string | null };
-
-const PERSON = 'M12 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM4 21c0-5 3.500-7 8-7s8 2 8 7z';
 
 export function StudentRoster({ students }: { students: Row[] }) {
   const [query, setQuery] = useState('');
@@ -15,9 +14,7 @@ export function StudentRoster({ students }: { students: Row[] }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-emerald-300/30 px-5 py-3 sm:px-8">
         <h2 className="flex items-center gap-4 font-serif text-2xl font-bold">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-10 fill-[#e6c158]">
-            <path d="M12 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM6 20v-2c0-6 12-6 12 0v2zM4.500 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM19.500 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM1 19c0-5 3-6 6-5-2 1-2 3-2 5zM23 19c0-5-3-6-6-5 2 1 2 3 2 5z" />
-          </svg>
+          <Users className="size-9 text-[#e6c158]" />
           Your Students
         </h2>
         <label className="w-full sm:w-72">
@@ -45,9 +42,7 @@ export function StudentRoster({ students }: { students: Row[] }) {
               className="flex flex-wrap items-center gap-x-8 gap-y-3 px-5 py-3 transition hover:bg-white/5 sm:px-8"
             >
               <span className="flex size-14 items-center justify-center rounded-full bg-emerald-700/60">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9 fill-emerald-300">
-                  <path d={PERSON} />
-                </svg>
+                <UserRound className="size-8 text-emerald-300" />
               </span>
               <div className="min-w-0 flex-1">
                 <Link
@@ -68,7 +63,7 @@ export function StudentRoster({ students }: { students: Row[] }) {
                   href={`/teacher/students/${s.id}`}
                   className="block rounded-full border-2 border-[#e6c158] px-5 py-1.5 font-semibold text-[#e6c158] transition hover:-translate-y-0.5 hover:bg-[#e6c158]/10"
                 >
-                  View Details →
+                  View Details <ArrowRight className="inline size-4 align-text-bottom" />
                 </Link>
               </div>
             </li>

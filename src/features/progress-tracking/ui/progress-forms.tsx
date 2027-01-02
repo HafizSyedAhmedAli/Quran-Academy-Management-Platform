@@ -5,6 +5,7 @@ import { sendJson } from '@/shared/api/send-json';
 import { SURAHS } from '@/shared/config/surahs';
 import { useMutation } from '@/shared/lib/use-mutation';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
+import { Select } from '@/shared/ui/select';
 import { ErrorText } from '@/shared/ui/error-text';
 
 const inputClass = 'mt-1 w-full rounded border p-2';
@@ -42,32 +43,26 @@ export function AddProgressForm({ sessionId }: { sessionId: string }) {
     >
       <div>
         <label htmlFor="progress-category">Category</label>
-        <select
+        <Select
           id="progress-category"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className={inputClass}
-        >
-          {PROGRESS_CATEGORY_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={setCategory}
+          options={PROGRESS_CATEGORY_OPTIONS}
+        />
       </div>
 
       {showSurah && (
         <div key={category} className="space-y-3">
           <div>
             <label htmlFor="progress-surah">Surah</label>
-            <select id="progress-surah" name="surahNumber" className={inputClass}>
-              {category === 'DUA_SURAH' && <option value="">(not a surah)</option>}
-              {SURAHS.map((s) => (
-                <option key={s.number} value={s.number}>
-                  {s.number}. {s.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              id="progress-surah"
+              name="surahNumber"
+              options={[
+                ...(category === 'DUA_SURAH' ? [{ value: '', label: '(not a surah)' }] : []),
+                ...SURAHS.map((s) => ({ value: s.number, label: `${s.number}. ${s.name}` })),
+              ]}
+            />
           </div>
           <div>
             <label htmlFor="progress-from">From ayah</label>
@@ -99,13 +94,7 @@ export function AddProgressForm({ sessionId }: { sessionId: string }) {
 
       <div>
         <label htmlFor="progress-status">Status</label>
-        <select id="progress-status" name="status" className={inputClass}>
-          {PROGRESS_STATUS_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Select id="progress-status" name="status" options={PROGRESS_STATUS_OPTIONS} />
       </div>
       <div>
         <label htmlFor="progress-note">Note (teacher only)</label>

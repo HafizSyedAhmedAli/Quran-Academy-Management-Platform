@@ -1,4 +1,5 @@
 'use client';
+import { Lock, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
@@ -71,14 +72,7 @@ export function ChangePasswordForm() {
             {label}
           </label>
           <div className="relative">
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" />
-            </svg>
+            <Lock className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2" />
             <input {...field} type="password" required className={inputClass} />
           </div>
         </div>
@@ -97,18 +91,7 @@ export function ChangePasswordForm() {
         disabled={busy}
         className="shine relative mx-auto flex items-center justify-center gap-3 overflow-hidden rounded-full bg-[#e6c158] px-14 py-3 text-lg font-semibold text-[#06281b] transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 disabled:opacity-60"
       >
-        <svg
-          aria-hidden="true"
-          className="size-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4l2-2m0 5v-5h-5" />
-        </svg>
+        <RefreshCw className="size-5" />
         Change password
       </button>
     </form>

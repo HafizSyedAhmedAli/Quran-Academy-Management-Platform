@@ -209,7 +209,7 @@ button:disabled {
     outline-offset: 1px;
   }
 
-  .with-icon > :is(input, select) {
+  .with-icon > :is(input, [data-slot='field']) {
     width: 100%;
     padding-left: 3.25rem;
   }
@@ -261,4 +261,13 @@ button:disabled {
   [role='alert'] {
     color: #fca5a5;
   }
+}
+
+/* Icons keep their size inside flex rows. */
+.lucide {
+  flex-shrink: 0;
+}
+
+.themed input[type='number'] {
+  appearance: textfield;
 }

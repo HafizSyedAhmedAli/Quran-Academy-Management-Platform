@@ -1,29 +1,14 @@
 'use client';
+import { MessageSquare, Users } from 'lucide-react';
 import { useState } from 'react';
 import { ATTENDANCE_OPTIONS } from '@/entities/attendance';
 import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
+import { Select } from '@/shared/ui/select';
 import { ErrorText } from '@/shared/ui/error-text';
 
 const inputClass = 'mt-1 w-full rounded border p-2';
 const buttonClass = 'rounded bg-black px-4 py-2 text-white disabled:opacity-50';
-
-function FieldIcon({ d }: { d: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 text-[#e6c158]"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
 
 export function StartClassButton({ sessionId }: { sessionId: string }) {
   const { error, busy, run } = useMutation();
@@ -59,10 +44,14 @@ export function EndClassForm({ sessionId }: { sessionId: string }) {
     >
       <div>
         <label htmlFor="end-attendance">Attendance</label>
-        <select id="end-attendance" name="attendance" className={inputClass}>
-          <option value="PRESENT">Present</option>
-          <option value="STUDENT_ABSENT">Student absent</option>
-        </select>
+        <Select
+          id="end-attendance"
+          name="attendance"
+          options={[
+            { value: 'PRESENT', label: 'Present' },
+            { value: 'STUDENT_ABSENT', label: 'Student absent' },
+          ]}
+        />
       </div>
       <div>
         <label htmlFor="end-remarks">Attendance remarks (optional)</label>
@@ -108,25 +97,20 @@ export function AttendanceForm({
         <label htmlFor="attendance-select" className="sr-only">
           Attendance
         </label>
-        <FieldIcon d="M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM3 19c0-7 12-7 12 0zM16 6a3 3 0 0 1 0 5M18 14c2 1 3 2.500 3 5" />
-        <select
+        <Users className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-[#e6c158]" />
+        <Select
           id="attendance-select"
           name="status"
           defaultValue={current?.status}
-          className={inputClass}
-        >
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          options={options}
+          className="pl-13"
+        />
       </div>
       <div className="with-icon relative">
         <label htmlFor="attendance-remarks" className="sr-only">
           Attendance remarks (optional)
         </label>
-        <FieldIcon d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />
+        <MessageSquare className="pointer-events-none absolute top-1/2 left-4 z-10 size-5 -translate-y-1/2 text-[#e6c158]" />
         <input
           id="attendance-remarks"
           name="remarks"

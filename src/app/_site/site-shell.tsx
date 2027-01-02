@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
@@ -55,7 +56,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
             href={contactHref}
             className="rounded-full bg-[#e6c158] px-5 py-2.5 font-semibold text-[#06281b] hover:brightness-110"
           >
-            Enroll Now →
+            Enroll Now <ArrowRight className="inline size-4 align-text-bottom" />
           </a>
         </div>
       </header>

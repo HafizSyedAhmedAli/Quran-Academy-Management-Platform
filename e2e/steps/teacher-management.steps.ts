@@ -1,3 +1,4 @@
+import { choose } from './controls';
 import { expect } from '@playwright/test';
 import { prisma } from '@/server/db/prisma';
 import { hashPassword } from '@/server/auth/password';
@@ -59,9 +60,7 @@ When(
 When('the teacher links that parent to {string}', async ({ page, world }, name: string) => {
   await page.goto('/teacher/students');
   await page.getByRole('link', { name: unique(world, name) }).click();
-  await page
-    .getByLabel('Parent', { exact: true })
-    .selectOption({ label: `${world.parentName!} (${world.parentEmail!})` });
+  await choose(page, 'Parent', `${world.parentName!} (${world.parentEmail!})`);
 
   // Register the wait before the click, so the response can't be missed.
   const linked = page.waitForResponse(

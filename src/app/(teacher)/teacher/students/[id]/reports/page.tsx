@@ -1,3 +1,4 @@
+import { ArrowLeft, CalendarDays, Eye, FileText } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
@@ -9,13 +10,6 @@ import { getStudentDetail, type StudentDetail } from '@/server/students/teacher-
 import { OpenReportForm } from '@/features/report-management';
 import { APP_TIMEZONE } from '@/shared/config/app';
 import { SiteShell } from '../../../../../_site/site-shell';
-import { Icon } from '../../../../_components/teacher-page';
-
-const PATHS = {
-  back: 'M20 12H4M10 6l-6 6 6 6',
-  file: 'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7',
-  eye: 'M2 12c5-9 15-9 20 0-5 9-15 9-20 0ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z',
-};
 
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: APP_TIMEZONE,
@@ -67,16 +61,10 @@ export default async function StudentReportsPage({ params }: { params: Promise<{
               href="/teacher"
               className="flex w-fit items-center gap-3 font-semibold text-[#e6c158] underline underline-offset-4"
             >
-              <Icon d={PATHS.back} className="size-5" /> Back to Dashboard
+              <ArrowLeft className="size-5" /> Back to Dashboard
             </Link>
             <div className="flex items-center gap-6 sm:gap-10">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="size-20 shrink-0 fill-[#e6c158]"
-              >
-                <path d="M6 1h3v3h6V1h3v3h2q2 0 2 2v15q0 2-2 2H4q-2 0-2-2V6q0-2 2-2h2V1ZM5 10v10h14V10H5Zm2 2h2.500v2.500H7V12Zm3.700 0h2.600v2.500h-2.600V12Zm3.800 0H17v2.500h-2.500V12ZM7 15.800h2.500v2.500H7v-2.500Zm3.700 0h2.600v2.500h-2.600v-2.500Zm3.800 0H17v2.500h-2.500v-2.500Z" />
-              </svg>
+              <CalendarDays className="size-20 text-[#e6c158]" />
               <div className="min-w-0">
                 <h1 className="font-serif text-3xl font-bold break-words sm:text-5xl">
                   Monthly reports for{' '}
@@ -111,7 +99,7 @@ export default async function StudentReportsPage({ params }: { params: Promise<{
                       data-testid="report-item"
                       className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl border border-emerald-300/40 bg-black/10 px-6 py-5"
                     >
-                      <Icon d={PATHS.file} className="size-12 text-[#e6c158]" />
+                      <FileText className="size-12 text-[#e6c158]" />
                       <div className="min-w-0 flex-1 basis-56">
                         <p className="flex flex-wrap items-center gap-3">
                           <span className="font-serif text-2xl font-bold">
@@ -132,7 +120,7 @@ export default async function StudentReportsPage({ params }: { params: Promise<{
                         href={`/teacher/reports/${r.id}`}
                         className="flex items-center gap-4 rounded-full border-2 border-[#e6c158] px-8 py-3 font-semibold text-[#e6c158] transition hover:-translate-y-0.5 hover:bg-[#e6c158]/10"
                       >
-                        <Icon d={PATHS.eye} className="size-6" /> View report
+                        <Eye className="size-6" /> View report
                       </Link>
                     </li>
                   ))}

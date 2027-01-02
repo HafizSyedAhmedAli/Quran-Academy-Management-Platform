@@ -1,35 +1,33 @@
+import { CalendarDays, CircleUser, GraduationCap, LogOut, Plug, Users } from 'lucide-react';
 import Link from 'next/link';
-import { Icon } from '@/shared/ui/icon';
 import { LogoutButton } from '@/features/authentication';
 import { SiteShell } from '../../_site/site-shell';
-
-export { Icon };
 
 const TABS = [
   {
     label: 'Students',
     href: '/teacher/students',
-    icon: 'M2 9l10-5 10 5-10 5L2 9Zm4 2v5c3 3 9 3 12 0v-5M22 9v6',
+    icon: GraduationCap,
   },
   {
     label: 'Parents',
     href: '/teacher/parents',
-    icon: 'M9 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM3 20c0-8 12-8 12 0M16 5a3 3 0 0 1 0 6M17 14c3 .5 4 2.500 4 6',
+    icon: Users,
   },
   {
     label: 'Upcoming classes',
     href: '/teacher/schedule',
-    icon: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1',
+    icon: CalendarDays,
   },
   {
     label: 'Integrations',
     href: '/teacher/integrations',
-    icon: 'M4 20h16M6 20v-6h2v6M11 20V9h2v11M16 20V4h2v16',
+    icon: Plug,
   },
   {
     label: 'Account',
     href: '/account',
-    icon: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 20c0-8 14-8 14 0Z',
+    icon: CircleUser,
   },
 ];
 
@@ -47,12 +45,12 @@ export function TeacherTabs({ active }: { active: string }) {
             aria-current={t.href === active ? 'page' : undefined}
             className={`${tab} ${t.href === active ? 'bg-[#e6c158] text-[#06281b] hover:brightness-110' : 'hover:bg-white/10'}`}
           >
-            <Icon d={t.icon} /> {t.label}
+            <t.icon className="size-5" /> {t.label}
           </Link>
         ))}
       </nav>
       <LogoutButton className={`${tab} hover:bg-white/10`}>
-        <Icon d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4" /> Log out
+        <LogOut className="size-5" /> Log out
       </LogoutButton>
     </div>
   );

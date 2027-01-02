@@ -1,10 +1,10 @@
+import { ArrowLeft, Plus, Users } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { requireActor } from '@/server/auth/current-actor';
 import { listStudentsWithParents } from '@/server/students/teacher-queries';
 import { AddStudentForm, StudentRoster } from '@/features/student-management';
 import { SiteShell } from '../../../_site/site-shell';
-import { Icon } from '../../_components/teacher-page';
 import quran from './quran.webp';
 
 const card =
@@ -22,12 +22,10 @@ export default async function TeacherStudentsPage() {
               href="/teacher"
               className="flex w-fit items-center gap-3 font-semibold text-[#e6c158] hover:underline"
             >
-              <Icon d="M20 12H4M10 6l-6 6 6 6" className="size-5" /> Back to Dashboard
+              <ArrowLeft className="size-5" /> Back to Dashboard
             </Link>
             <div className="flex items-center gap-6">
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-20 fill-[#e6c158]">
-                <path d="M12 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM6 20v-2c0-6 12-6 12 0v2zM4.500 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM19.500 7a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5ZM1 19c0-5 3-6 6-5-2 1-2 3-2 5zM23 19c0-5-3-6-6-5 2 1 2 3 2 5z" />
-              </svg>
+              <Users className="size-20 text-[#e6c158]" />
               <div>
                 <h1 className="font-serif text-4xl font-bold sm:text-5xl">Students</h1>
                 <p className="mt-1 text-lg text-white/85">Add and manage your students.</p>
@@ -47,7 +45,7 @@ export default async function TeacherStudentsPage() {
                   aria-hidden="true"
                   className="flex size-9 items-center justify-center rounded-full bg-[#e6c158] text-[#06281b]"
                 >
-                  +
+                  <Plus className="size-5" />
                 </span>
                 Add New Student
               </h2>

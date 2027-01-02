@@ -1,3 +1,13 @@
+import {
+  ArrowLeft,
+  CalendarDays,
+  ChartColumn,
+  CircleCheck,
+  Mail,
+  UserRound,
+  Users,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
@@ -15,35 +25,14 @@ import {
 } from '@/features/student-management';
 import { getStudentAttendanceSummary } from '@/server/students/dashboard-queries';
 import { SiteShell } from '../../../../_site/site-shell';
-import { Icon } from '../../../_components/teacher-page';
-
-const PATHS = {
-  back: 'M20 12H4M10 6l-6 6 6 6',
-  person: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM5 20c0-8 14-8 14 0z',
-  people:
-    'M9 5a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM3 20c0-7 12-7 12 0zM16 6a3 3 0 0 1 0 6M17 15c3 0 4 2 4 5h-3',
-  chart: 'M4 20h16M6 20v-5h2v5M11 20v-9h2v9M16 20V8h2v12M4 11l6-6 4 3 6-5',
-  mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
-  check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8 12l3 3 5-6',
-  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1',
-};
 
 const card =
   'rise rounded-3xl border border-emerald-300/70 bg-gradient-to-br from-[#125c3a]/90 via-[#06392a]/90 to-[#0b4a31]/90 p-5 shadow-2xl [animation-delay:150ms] sm:p-7';
 
-const FILLED = {
-  person: PATHS.person,
-  people:
-    'M9 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM1 20c0-8 16-8 16 0zM17 6a3 3 0 1 1-2 5.500c1-1.500 1-3 .5-4.500.4-.6 1-1 1.500-1ZM17 13c4 0 6 2.500 6 6h-4c0-2.500-1-4.500-2-6Z',
-  chart: 'M3 15h4v6H3zM10 11h4v10h-4zM17 8h4v13h-4zM3 10l6-6 4 3 5-5h-3V0h7v7h-2V4l-7 6-4-3-5 5z',
-};
-
-function CardTitle({ icon, children }: { icon: keyof typeof FILLED; children: React.ReactNode }) {
+function CardTitle({ icon: TitleIcon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-4 font-serif text-2xl font-bold">
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-8 shrink-0 fill-[#e6c158]">
-        <path d={FILLED[icon]} />
-      </svg>
+      <TitleIcon className="size-7 text-[#e6c158]" />
       {children}
     </h2>
   );
@@ -78,13 +67,11 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
               href="/teacher/students"
               className="flex w-fit items-center gap-3 font-semibold text-[#e6c158] hover:underline"
             >
-              <Icon d={PATHS.back} className="size-5" /> Back to Students
+              <ArrowLeft className="size-5" /> Back to Students
             </Link>
             <div className="flex items-center gap-6 border-b border-emerald-300/30 pb-4">
               <span className="flex size-24 shrink-0 items-center justify-center rounded-full border-2 border-[#b9d46a]">
-                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-16 fill-emerald-400">
-                  <path d={PATHS.person} />
-                </svg>
+                <UserRound className="size-14 text-emerald-400" />
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-4">
@@ -103,15 +90,15 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
             </div>
           </header>
 
-          <div className="grid items-start gap-6 xl:grid-cols-[2fr_1fr]">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[2fr_1fr]">
             <div className="space-y-6">
               <section className={`${card} space-y-5`}>
-                <CardTitle icon="person">Student Information</CardTitle>
+                <CardTitle icon={UserRound}>Student Information</CardTitle>
                 <EditStudentForm student={student} />
               </section>
 
               <section className={`${card} space-y-4`}>
-                <CardTitle icon="people">Parents</CardTitle>
+                <CardTitle icon={Users}>Parents</CardTitle>
                 {student.parents.length === 0 ? (
                   <p>No parents linked.</p>
                 ) : (
@@ -125,7 +112,7 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
                         <div className="min-w-0">
                           <p className="text-lg font-bold">{p.fullName}</p>
                           <p className="flex items-center gap-3 break-all text-white/85">
-                            <Icon d={PATHS.mail} className="size-5 text-[#e6c158]" /> {p.email}
+                            <Mail className="size-5 text-[#e6c158]" /> {p.email}
                           </p>
                           {p.whatsappNumber && (
                             <p className="text-sm text-white/70">WhatsApp: {p.whatsappNumber}</p>
@@ -142,7 +129,7 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
 
             <div className="space-y-6">
               <aside className={`${card} space-y-5`}>
-                <CardTitle icon="chart">Progress Overview</CardTitle>
+                <CardTitle icon={ChartColumn}>Progress Overview</CardTitle>
                 <div className="text-center">
                   <div
                     className="mx-auto flex size-36 items-center justify-center rounded-full"
@@ -157,11 +144,11 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
                   <p className="mt-3 text-lg">Attendance</p>
                 </div>
                 <p className="flex items-center gap-4 border-t border-emerald-300/30 pt-4">
-                  <Icon d={PATHS.calendar} className="size-6 text-[#e6c158]" />
+                  <CalendarDays className="size-6 text-[#e6c158]" />
                   Total Classes <strong className="ml-auto text-lg">{totalClasses}</strong>
                 </p>
                 <p className="flex items-center gap-4">
-                  <Icon d={PATHS.check} className="size-6 text-[#e6c158]" />
+                  <CircleCheck className="size-6 text-[#e6c158]" />
                   Attendance Rate
                   <strong className="ml-auto text-lg">
                     {attendanceRate === null ? '–' : `${attendanceRate}%`}

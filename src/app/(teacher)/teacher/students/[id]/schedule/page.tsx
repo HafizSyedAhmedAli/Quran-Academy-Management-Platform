@@ -1,3 +1,4 @@
+import { ArrowLeft, CalendarDays, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
@@ -15,9 +16,8 @@ import {
 } from '@/features/schedule-management';
 import { APP_TIMEZONE } from '@/shared/config/app';
 import { SiteShell } from '../../../../../_site/site-shell';
-import { Icon, panel } from '../../../../_components/teacher-page';
+import { panel } from '../../../../_components/teacher-page';
 
-const CALENDAR = 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1';
 const pill = 'rounded-xl border border-white/20 px-4 py-2 text-sm';
 const summary = 'cursor-pointer list-none rounded-full border px-5 py-2 font-semibold';
 const dmy = (date: string) => date.split('-').reverse().join('/');
@@ -41,10 +41,10 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
     <SiteShell>
       <div className="themed rise relative z-10 w-full max-w-5xl space-y-5">
         <Link className="font-semibold text-[#e6c158] hover:underline" href="/teacher">
-          ← Back to Dashboard
+          <ArrowLeft className="inline size-4 align-text-bottom" /> Back to Dashboard
         </Link>
         <header className="flex items-center gap-5">
-          <Icon d={CALENDAR} className="size-16 text-[#e6c158]" />
+          <CalendarDays className="size-16 text-[#e6c158]" />
           <div>
             <h1 className="font-serif text-3xl font-bold sm:text-4xl">
               Schedule for <em className="text-[#e6c158]">{student.fullName}</em>
@@ -61,7 +61,7 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
 
         <section className={`${panel} space-y-3`}>
           <h2 className="flex items-center gap-3 text-xl font-semibold">
-            <Icon d={CALENDAR} className="size-7 text-[#e6c158]" /> Your Schedule
+            <CalendarDays className="size-7 text-[#e6c158]" /> Your Schedule
           </h2>
           {schedules.length === 0 ? (
             <p>No schedules yet.</p>
@@ -78,7 +78,7 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
                     className="space-y-3 rounded-2xl border border-white/20 p-4"
                   >
                     <div className="flex flex-wrap items-center gap-4">
-                      <Icon d={CALENDAR} className="size-9 text-emerald-300" />
+                      <CalendarDays className="size-9 text-emerald-300" />
                       <div className="flex-1">
                         <strong className="block">{label}</strong>
                         <span className="text-sm text-white/75">{s.durationMinutes} min</span>
@@ -92,7 +92,7 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
                         <>
                           <details className="open:w-full">
                             <summary className={`${summary} w-fit border-[#e6c158] text-[#e6c158]`}>
-                              ✎ Edit
+                              <Pencil className="inline size-4 align-text-bottom" /> Edit
                             </summary>
                             <div className="mt-3 space-y-4">
                               <ChangeScheduleForm

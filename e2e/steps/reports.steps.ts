@@ -1,8 +1,14 @@
+import { choose } from './controls';
 import { expect } from '@playwright/test';
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
 import { isoWeekday, localDateOf, toDbDate, zonedTimeToUtc } from '@/server/domain/local-date';
-import { firstDayOfMonth, monthKey, previousMonth } from '@/server/domain/report-period';
+import {
+  firstDayOfMonth,
+  monthKey,
+  monthLabel,
+  previousMonth,
+} from '@/server/domain/report-period';
 import { REPORT_SECTIONS } from '@/server/domain/report-rules';
 import { getReportStorage } from '@/server/integrations/storage/report-storage';
 import {
@@ -95,7 +101,7 @@ When(
     await page.goto('/teacher/students');
     await page.getByRole('link', { name: unique(world, name) }).click();
     await page.getByRole('link', { name: 'Reports', exact: true }).click();
-    await page.getByLabel('Month').selectOption(monthKey(year, month));
+    await choose(page, 'Month', monthLabel(year, month));
     await page.getByRole('button', { name: 'Open report' }).click();
     await page.waitForURL('**/teacher/reports/*');
     await expect(page.getByTestId('report-status')).toHaveText('DRAFT');
@@ -116,7 +122,7 @@ When(
     ]) {
       await page.getByLabel(`I have reviewed ${label}`).check();
     }
-    await page.getByLabel('Overall rating').selectOption(rating);
+    await choose(page, 'Overall rating', new RegExp(`^${rating}:`));
     await page.getByRole('button', { name: 'Finalize report' }).click();
     await expect(page.getByTestId('report-status')).toHaveText('FINALIZED', { timeout: 60_000 });
   },
