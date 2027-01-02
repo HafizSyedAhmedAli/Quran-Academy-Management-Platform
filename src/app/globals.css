@@ -194,7 +194,8 @@ button:disabled {
   color-scheme: dark;
 
   input,
-  select {
+  select,
+  textarea {
     border-color: rgb(255 255 255 / 0.35);
     border-radius: 0.75rem;
     background: rgb(0 0 0 / 0.15);
@@ -202,9 +203,15 @@ button:disabled {
   }
 
   input:focus,
-  select:focus {
+  select:focus,
+  textarea:focus {
     outline: 2px solid #e6c158;
     outline-offset: 1px;
+  }
+
+  .with-icon > :is(input, select) {
+    width: 100%;
+    padding-left: 3.25rem;
   }
 
   option {

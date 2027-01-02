@@ -54,3 +54,25 @@ export async function listDashboardStudents(
     nextClassAt: s.isActive ? (next.get(s.id) ?? null) : null,
   }));
 }
+
+// Held classes and attendance for the summary shown above a single class.
+export async function getStudentAttendanceSummary(
+  actor: Actor,
+  studentId: string,
+): Promise<{ totalClasses: number; attendanceRate: number | null }> {
+  requireTeacher(actor);
+  const held = { in: ['PRESENT', 'STUDENT_ABSENT'] as ('PRESENT' | 'STUDENT_ABSENT')[] };
+  const [totalClasses, recent] = await Promise.all([
+    prisma.attendance.count({ where: { status: held, session: { studentId } } }),
+    prisma.classSession.findMany({
+      where: { studentId, attendance: { isNot: null } },
+      select: { attendance: { select: { status: true } } },
+      orderBy: { startsAt: 'desc' },
+      take: RECENT_CLASSES,
+    }),
+  ]);
+  return {
+    totalClasses,
+    attendanceRate: attendanceRate(recent.flatMap((s) => s.attendance?.status ?? [])),
+  };
+}

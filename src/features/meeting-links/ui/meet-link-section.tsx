@@ -24,35 +24,59 @@ export function MeetLinkSection({
   const [copied, setCopied] = useState(false);
 
   return (
-    <section className="space-y-3 rounded border p-3">
-      <h2 className="text-xl font-semibold">Meeting link</h2>
-      {current ? (
-        <p>
-          <a
-            data-testid="meet-url"
-            className="underline"
-            href={current.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {current.url}
-          </a>{' '}
-          <span className="text-sm text-gray-600">
-            ({current.provider === 'GOOGLE_MEET' ? 'Google Meet' : 'added manually'})
-          </span>{' '}
-          <button
-            type="button"
-            className="underline"
-            onClick={async () => {
-              await navigator.clipboard.writeText(current.url);
-              setCopied(true);
-            }}
-          >
-            {copied ? 'Copied' : 'Copy link'}
-          </button>
-        </p>
-      ) : (
-        <p>No link yet.</p>
+    <section className="space-y-4 rounded-3xl border border-emerald-400/50 bg-gradient-to-br from-[#0a3f2a] via-[#052d1f] to-[#073a27] p-5 shadow-2xl sm:p-8">
+      <div className="flex flex-wrap items-center gap-4">
+        <svg
+          aria-hidden="true"
+          className="size-14 shrink-0 text-emerald-400"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path d="M3 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm14 4 5-3v10l-5-3z" />
+        </svg>
+        <div>
+          <h2 className="font-serif text-2xl font-bold">Meeting Link</h2>
+          <p className="text-sm text-white/75">
+            {current ? 'Join the class using the link below.' : 'No link yet.'}
+          </p>
+        </div>
+      </div>
+
+      {current && (
+        <>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              data-testid="meet-url"
+              className="min-w-0 flex-1 basis-64 rounded-xl border border-white/30 bg-black/15 px-4 py-3 break-all"
+              href={current.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {current.url}
+            </a>
+            <a
+              className="rounded-full border border-[#e6c158] px-6 py-3 font-semibold text-[#e6c158] hover:bg-[#e6c158]/10"
+              href={current.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Link
+            </a>
+          </div>
+          <p className="text-sm text-white/75">
+            {current.provider === 'GOOGLE_MEET' ? 'Google Meet' : 'Added manually'}{' '}
+            <button
+              type="button"
+              className="ml-2 underline"
+              onClick={async () => {
+                await navigator.clipboard.writeText(current.url);
+                setCopied(true);
+              }}
+            >
+              {copied ? 'Copied' : 'Copy link'}
+            </button>
+          </p>
+        </>
       )}
 
       {canEdit && (
