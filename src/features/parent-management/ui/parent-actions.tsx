@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { ErrorText } from '@/shared/ui/error-text';
 import { ConsentForm } from './consent-form';
 import { FieldIcon } from './field-icon';
@@ -78,17 +79,10 @@ export function ParentActions({ parent }: { parent: Parent }) {
   const { error, busy, run } = useMutation();
   const [editing, setEditing] = useState(false);
 
-  const toggleActive = () => {
-    if (
-      parent.isActive &&
-      !window.confirm(
-        `Deactivate ${parent.fullName}? They will be signed out and unable to log in.`,
-      )
-    ) {
-      return;
-    }
-    void run(() => sendJson(`/api/parents/${parent.id}`, 'PATCH', { isActive: !parent.isActive }));
-  };
+  const [confirming, setConfirming] = useState(false);
+
+  const setActive = (isActive: boolean) =>
+    void run(() => sendJson(`/api/parents/${parent.id}`, 'PATCH', { isActive }));
 
   return (
     <>
@@ -104,13 +98,25 @@ export function ParentActions({ parent }: { parent: Parent }) {
         <button
           type="button"
           disabled={busy}
-          onClick={toggleActive}
+          onClick={() => (parent.isActive ? setConfirming(true) : setActive(true))}
           className={`${pill} border-white/40 hover:bg-white/10`}
         >
           <FieldIcon d={POWER} /> {parent.isActive ? 'Deactivate' : 'Reactivate'}
         </button>
         <ErrorText message={error} />
       </div>
+      {confirming && (
+        <ConfirmDialog
+          title={`Deactivate ${parent.fullName}?`}
+          message="They will be signed out and unable to log in until you reactivate them."
+          confirmLabel="Yes, deactivate"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false);
+            setActive(false);
+          }}
+        />
+      )}
       {editing && (
         <div className="col-span-full grid items-start gap-6 border-t border-white/15 pt-4 md:grid-cols-3">
           <ContactForm parent={parent} />

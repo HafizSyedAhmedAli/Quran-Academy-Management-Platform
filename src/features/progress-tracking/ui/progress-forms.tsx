@@ -4,6 +4,7 @@ import { PROGRESS_CATEGORY_OPTIONS, PROGRESS_STATUS_OPTIONS } from '@/entities/p
 import { sendJson } from '@/shared/api/send-json';
 import { SURAHS } from '@/shared/config/surahs';
 import { useMutation } from '@/shared/lib/use-mutation';
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { ErrorText } from '@/shared/ui/error-text';
 
 const inputClass = 'mt-1 w-full rounded border p-2';
@@ -120,6 +121,7 @@ export function AddProgressForm({ sessionId }: { sessionId: string }) {
 
 export function ProgressEntryActions({ entryId, status }: { entryId: string; status: string }) {
   const { error, busy, run } = useMutation();
+  const [confirming, setConfirming] = useState(false);
   const next = status === 'COMPLETED' ? 'IN_PROGRESS' : 'COMPLETED';
   return (
     <span className="space-x-3">
@@ -132,17 +134,21 @@ export function ProgressEntryActions({ entryId, status }: { entryId: string; sta
       >
         {next === 'COMPLETED' ? 'Mark completed' : 'Mark in progress'}
       </button>
-      <button
-        disabled={busy}
-        className="underline"
-        onClick={() => {
-          if (window.confirm('Delete this progress entry? This cannot be undone.')) {
-            void run(() => sendJson(`/api/progress/${entryId}`, 'DELETE'));
-          }
-        }}
-      >
+      <button disabled={busy} className="underline" onClick={() => setConfirming(true)}>
         Delete
       </button>
+      {confirming && (
+        <ConfirmDialog
+          title="Delete this progress entry?"
+          message="This cannot be undone."
+          confirmLabel="Yes, delete"
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false);
+            void run(() => sendJson(`/api/progress/${entryId}`, 'DELETE'));
+          }}
+        />
+      )}
       <ErrorText message={error} />
     </span>
   );
