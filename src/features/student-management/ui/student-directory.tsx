@@ -48,6 +48,12 @@ export function StudentDirectory({ students }: { students: Row[] }) {
             <p className="text-white/80">View and manage your enrolled students.</p>
           </div>
         </div>
+        <Link
+          href="/teacher/students"
+          className="rounded-full bg-[#e6c158] px-6 py-3 font-semibold text-[#06281b] transition hover:-translate-y-0.5 hover:brightness-110 sm:ml-auto"
+        >
+          + Add student
+        </Link>
         <label className="relative w-full sm:w-80">
           <span className="sr-only">Search students</span>
           <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2">

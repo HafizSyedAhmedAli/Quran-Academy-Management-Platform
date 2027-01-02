@@ -36,7 +36,7 @@ export default async function TeacherHome() {
           </div>
         </header>
 
-        <TeacherTabs active="/teacher/students" />
+        <TeacherTabs active="/teacher" />
 
         <section className="rise rounded-3xl border border-emerald-400/50 bg-gradient-to-br from-[#0a3f2a] via-[#052d1f] to-[#073a27] p-5 shadow-2xl [animation-delay:200ms] sm:p-9">
           <StudentDirectory
