@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '@/server/auth/current-actor';
 import { NotFoundError } from '@/server/domain/errors';
@@ -13,6 +12,7 @@ import {
   SkipDateForm,
 } from '@/features/schedule-management';
 import { APP_TIMEZONE } from '@/shared/config/app';
+import { StudentPage, card } from '../../../../_components/student-page';
 
 export default async function StudentSchedulePage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
@@ -30,11 +30,10 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
   const today = localDateOf(new Date(), APP_TIMEZONE);
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <Link className="underline" href={`/teacher/students/${student.id}`}>
-        ← {student.fullName}
-      </Link>
-      <h1 className="text-2xl font-semibold">Schedule for {student.fullName}</h1>
+    <StudentPage
+      back={{ href: `/teacher/students/${student.id}`, label: student.fullName }}
+      title={`Schedule for ${student.fullName}`}
+    >
       <p className="text-sm text-gray-600">Times are in {APP_TIMEZONE}.</p>
 
       <AddScheduleForm studentId={student.id} today={today} />
@@ -47,7 +46,7 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
             const ended = s.effectiveTo !== null && s.effectiveTo < today;
             const label = `${weekdayLabel(s.weekday)} ${s.startTime}`;
             return (
-              <li key={s.id} data-testid="schedule-item" className="space-y-2 rounded border p-3">
+              <li key={s.id} data-testid="schedule-item" className={`space-y-2 ${card}`}>
                 <div>
                   <strong>{label}</strong> · {s.durationMinutes} min · from {s.effectiveFrom}
                   {s.effectiveTo ? ` to ${s.effectiveTo}` : ''}
@@ -75,6 +74,6 @@ export default async function StudentSchedulePage({ params }: { params: Promise<
           })}
         </ul>
       )}
-    </main>
+    </StudentPage>
   );
 }

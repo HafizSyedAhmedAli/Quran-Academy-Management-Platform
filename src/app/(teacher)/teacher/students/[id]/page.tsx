@@ -14,6 +14,7 @@ import {
   StudentActiveToggle,
   UnlinkParentButton,
 } from '@/features/student-management';
+import { StudentPage, pill } from '../../../_components/student-page';
 
 export default async function TeacherStudentPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
@@ -33,24 +34,22 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
     .map((p) => ({ id: p.id, label: `${p.fullName} (${p.email})` }));
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <Link className="underline" href="/teacher/students">
-        ← Students
-      </Link>
-      <h1 className="text-2xl font-semibold">{student.fullName}</h1>
+    <StudentPage back={{ href: '/teacher/students', label: 'Students' }} title={student.fullName}>
       <p data-testid="student-status">{student.isActive ? 'Active' : 'Inactive'}</p>
 
-      <Link className="underline" href={`/teacher/students/${student.id}/schedule`}>
-        Manage schedule
-      </Link>
+      <nav aria-label="Student" className="flex flex-wrap gap-3">
+        <Link className={pill} href={`/teacher/students/${student.id}/schedule`}>
+          Manage schedule
+        </Link>
 
-      <Link className="underline" href={`/teacher/students/${student.id}/progress`}>
-        Progress
-      </Link>
+        <Link className={pill} href={`/teacher/students/${student.id}/progress`}>
+          Progress
+        </Link>
 
-      <Link className="underline" href={`/teacher/students/${student.id}/reports`}>
-        Reports
-      </Link>
+        <Link className={pill} href={`/teacher/students/${student.id}/reports`}>
+          Reports
+        </Link>
+      </nav>
 
       <EditStudentForm student={student} />
       <EditStudentProfileForm student={student} />
@@ -72,6 +71,6 @@ export default async function TeacherStudentPage({ params }: { params: Promise<{
         )}
         <LinkParentForm studentId={student.id} options={options} />
       </section>
-    </main>
+    </StudentPage>
   );
 }

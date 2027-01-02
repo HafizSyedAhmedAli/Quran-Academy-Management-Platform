@@ -1,11 +1,11 @@
 'use client';
+import { Pencil, Power } from 'lucide-react';
 import { useState } from 'react';
 import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog';
 import { ErrorText } from '@/shared/ui/error-text';
 import { ConsentForm } from './consent-form';
-import { FieldIcon } from './field-icon';
 import { ResetPasswordForm } from './reset-password-form';
 
 type Parent = {
@@ -16,9 +16,6 @@ type Parent = {
   isActive: boolean;
   whatsappConsentNote: string | null;
 };
-
-const PENCIL = 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4';
-const POWER = 'M12 3v9M7 6a8 8 0 1 0 10 0';
 
 const pill = 'flex items-center gap-2 rounded-full border px-5 py-2.5 font-semibold transition';
 
@@ -93,7 +90,7 @@ export function ParentActions({ parent }: { parent: Parent }) {
           onClick={() => setEditing(!editing)}
           className={`${pill} border-[#e6c158] text-[#e6c158] hover:bg-[#e6c158]/10`}
         >
-          <FieldIcon d={PENCIL} /> {editing ? 'Close' : 'Edit'}
+          <Pencil className="size-4" /> {editing ? 'Close' : 'Edit'}
         </button>
         <button
           type="button"
@@ -101,7 +98,7 @@ export function ParentActions({ parent }: { parent: Parent }) {
           onClick={() => (parent.isActive ? setConfirming(true) : setActive(true))}
           className={`${pill} border-white/40 hover:bg-white/10`}
         >
-          <FieldIcon d={POWER} /> {parent.isActive ? 'Deactivate' : 'Reactivate'}
+          <Power className="size-4" /> {parent.isActive ? 'Deactivate' : 'Reactivate'}
         </button>
         <ErrorText message={error} />
       </div>

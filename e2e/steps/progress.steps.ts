@@ -1,3 +1,4 @@
+import { choose } from './controls';
 import { expect } from '@playwright/test';
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
@@ -66,11 +67,11 @@ When(
   'the teacher records Quran reading progress for surah {int} ayat {int} to {int} as {string}',
   async ({ page, world }, surah: number, from: number, to: number, status: string) => {
     await page.goto(`/teacher/classes/${world.sessionId}`);
-    await page.getByLabel('Category', { exact: true }).selectOption('QURAN_READING');
-    await page.getByLabel('Surah', { exact: true }).selectOption(String(surah));
+    await choose(page, 'Category', 'Quran reading');
+    await choose(page, 'Surah', new RegExp(`^${surah}\\. `));
     await page.getByLabel('From ayah').fill(String(from));
     await page.getByLabel('To ayah').fill(String(to));
-    await page.getByLabel('Status', { exact: true }).selectOption({ label: status });
+    await choose(page, 'Status', status);
     await page.getByRole('button', { name: 'Add progress' }).click();
     await expect(page.getByTestId('progress-item')).toHaveCount(1);
   },

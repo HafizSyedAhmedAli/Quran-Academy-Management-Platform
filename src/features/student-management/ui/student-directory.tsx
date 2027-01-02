@@ -1,4 +1,5 @@
 'use client';
+import { ArrowRight, BookOpen, CalendarDays, Search, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import Link from 'next/link';
 
@@ -10,29 +11,6 @@ type Row = {
   nextClass: string | null;
 };
 
-function Icon({ d, className = 'size-6' }: { d: string; className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
-
-const PEOPLE =
-  'M12 4a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7ZM6 20v-2c0-6 12-6 12 0v2zM5 7a2.500 2.500 0 1 0 0 5M19 7a2.500 2.500 0 1 1 0 5M2 19v-1c0-2 1-3 3-3.500M22 19v-1c0-2-1-3-3-3.500';
-const SEARCH = 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13ZM15.500 15.500 20 20';
-const BOOK = 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14';
-const CALENDAR = 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1';
-
 export function StudentDirectory({ students }: { students: Row[] }) {
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
@@ -42,7 +20,7 @@ export function StudentDirectory({ students }: { students: Row[] }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-5">
-          <Icon d={PEOPLE} className="size-14 text-[#e6c158]" />
+          <Users className="size-14 text-[#e6c158]" />
           <div>
             <h2 className="font-serif text-3xl font-bold">My Students</h2>
             <p className="text-white/80">View and manage your enrolled students.</p>
@@ -51,7 +29,7 @@ export function StudentDirectory({ students }: { students: Row[] }) {
         <label className="relative w-full sm:w-80">
           <span className="sr-only">Search students</span>
           <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2">
-            <Icon d={SEARCH} />
+            <Search className="size-5" />
           </span>
           <input
             type="search"
@@ -77,14 +55,7 @@ export function StudentDirectory({ students }: { students: Row[] }) {
             >
               <div className="flex min-w-0 items-center gap-6">
                 <span className="flex size-24 shrink-0 items-center justify-center rounded-full bg-emerald-800/50 text-emerald-400">
-                  <svg
-                    aria-hidden="true"
-                    className="size-16"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M12 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9ZM4 21c0-5 3.500-7 8-7s8 2 8 7z" />
-                  </svg>
+                  <UserRound className="size-12" />
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-serif text-2xl font-bold break-words">{s.fullName}</h3>
@@ -98,7 +69,7 @@ export function StudentDirectory({ students }: { students: Row[] }) {
 
               <div className="border-white/20 lg:border-l lg:pl-8">
                 <p className="flex items-center gap-4">
-                  <Icon d={BOOK} className="size-7 text-[#e6c158]" /> Attendance
+                  <BookOpen className="size-7 text-[#e6c158]" /> Attendance
                 </p>
                 {s.attendanceRate === null ? (
                   <p className="mt-2 text-white/70">No classes recorded yet.</p>
@@ -123,7 +94,7 @@ export function StudentDirectory({ students }: { students: Row[] }) {
               </div>
 
               <div className="flex gap-5 border-white/20 lg:border-l lg:pl-8">
-                <Icon d={CALENDAR} className="size-7 text-[#e6c158]" />
+                <CalendarDays className="size-7 text-[#e6c158]" />
                 <div>
                   <p>Next Class</p>
                   <p className="mt-2 text-lg">{s.nextClass ?? 'Not scheduled'}</p>
@@ -133,9 +104,9 @@ export function StudentDirectory({ students }: { students: Row[] }) {
               <Link
                 href={`/teacher/students/${s.id}`}
                 aria-label={`View details of ${s.fullName}`}
-                className="rounded-full border border-[#e6c158] px-6 py-3 text-center font-semibold text-[#e6c158] transition hover:-translate-y-0.5 hover:bg-[#e6c158]/10"
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#e6c158] px-6 py-3 text-center font-semibold text-[#e6c158] transition hover:-translate-y-0.5 hover:bg-[#e6c158]/10"
               >
-                View Details →
+                View Details <ArrowRight className="size-4" />
               </Link>
             </li>
           ))}

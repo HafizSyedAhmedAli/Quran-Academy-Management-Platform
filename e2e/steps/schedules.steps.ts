@@ -1,3 +1,4 @@
+import { choose, pickDate } from './controls';
 import { expect } from '@playwright/test';
 import { prisma } from '@/server/db/prisma';
 import { hashPassword } from '@/server/auth/password';
@@ -61,8 +62,11 @@ When(
     await page.getByRole('link', { name: unique(world, name) }).click();
     await page.getByRole('link', { name: 'Manage schedule' }).click();
     await page.getByLabel(WEEKDAYS[isoWeekday(day) - 1].label, { exact: true }).check();
-    await page.getByLabel('Start time').fill(time);
-    await page.getByLabel('Start date').fill(day);
+    const [hours, minutes] = time.split(':').map(Number);
+    await choose(page, 'Hour', String(hours % 12 || 12));
+    await choose(page, 'Minute', String(minutes).padStart(2, '0'));
+    await choose(page, 'AM or PM', hours < 12 ? 'AM' : 'PM');
+    await pickDate(page, 'Start date', day);
     await page.getByRole('button', { name: 'Add schedule' }).click();
     await expect(page.getByTestId('schedule-item')).toHaveCount(1);
   },
@@ -73,7 +77,7 @@ When('the teacher skips the class on that date', async ({ page, world }) => {
   await page.goto('/teacher/students');
   await page.getByRole('link', { name }).click();
   await page.getByRole('link', { name: 'Manage schedule' }).click();
-  await page.getByLabel('Date to skip').fill(tomorrow());
+  await pickDate(page, 'Date to skip', tomorrow());
   await page.getByRole('button', { name: 'Skip date' }).click();
   await expect(page.getByTestId('exception-item')).toHaveCount(1);
 });

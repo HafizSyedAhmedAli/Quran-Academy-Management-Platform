@@ -8,6 +8,7 @@ import {
   progressCategoryLabel,
   progressStatusLabel,
 } from '@/entities/progress';
+import { StudentPage, card } from '../../../../_components/student-page';
 
 export default async function TeacherProgressPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
@@ -22,11 +23,10 @@ export default async function TeacherProgressPage({ params }: { params: Promise<
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <Link className="underline" href={`/teacher/students/${overview.student.id}`}>
-        ← {overview.student.fullName}
-      </Link>
-      <h1 className="text-2xl font-semibold">Progress for {overview.student.fullName}</h1>
+    <StudentPage
+      back={{ href: `/teacher/students/${overview.student.id}`, label: overview.student.fullName }}
+      title={`Progress for ${overview.student.fullName}`}
+    >
       <p className="text-sm text-gray-600">
         Facts from the entries you recorded. This is not a report; you review and confirm the
         monthly summary yourself.
@@ -40,7 +40,7 @@ export default async function TeacherProgressPage({ params }: { params: Promise<
         ) : (
           <ul className="space-y-2">
             {overview.entries.map((e) => (
-              <li key={e.id} className="rounded border p-3">
+              <li key={e.id} className={card}>
                 <Link className="underline" href={`/teacher/classes/${e.sessionId}`}>
                   {e.localDate}
                 </Link>{' '}
@@ -52,6 +52,6 @@ export default async function TeacherProgressPage({ params }: { params: Promise<
           </ul>
         )}
       </section>
-    </main>
+    </StudentPage>
   );
 }

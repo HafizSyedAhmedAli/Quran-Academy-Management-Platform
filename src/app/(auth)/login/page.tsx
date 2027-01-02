@@ -6,7 +6,7 @@ export default async function LoginPage() {
   // Read the contact number when the page is requested, not when the app is built.
   await connection();
   return (
-    <SiteShell>
+    <SiteShell art>
       <LoginForm contactHref={getContactHref()} />
     </SiteShell>
   );

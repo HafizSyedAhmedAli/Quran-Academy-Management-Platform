@@ -1,3 +1,4 @@
+import { ArrowLeft, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { requireSignedIn } from '@/server/auth/current-actor';
 import { ChangePasswordForm } from '@/features/account';
@@ -13,16 +14,14 @@ export default async function AccountPage() {
           className="absolute -top-7 left-1/2 flex w-72 max-w-full -translate-x-1/2 items-center gap-3 before:h-px before:flex-1 before:bg-gradient-to-l before:from-[#e6c158]/70 after:h-px after:flex-1 after:bg-gradient-to-r after:from-[#e6c158]/70"
         >
           <span className="flex size-14 items-center justify-center rounded-full border border-emerald-400/50 bg-[#0d5e41]">
-            <svg className="size-7" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" />
-            </svg>
+            <Lock className="size-6" />
           </span>
         </div>
         <Link
-          className="absolute top-4 left-5 text-sm text-white/70 hover:text-[#e6c158]"
+          className="absolute top-4 left-5 flex items-center gap-1 text-sm text-white/70 hover:text-[#e6c158]"
           href={actor.role === 'TEACHER' ? '/teacher' : '/parent'}
         >
-          ← Back
+          <ArrowLeft className="size-4" /> Back
         </Link>
         <h1 className="text-center font-serif text-5xl font-bold">Account</h1>
         <h2 className="mt-1 text-center font-serif text-4xl font-bold">

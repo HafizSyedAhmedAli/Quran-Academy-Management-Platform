@@ -1,6 +1,8 @@
 'use client';
 import { sendJson } from '@/shared/api/send-json';
 import { useMutation } from '@/shared/lib/use-mutation';
+import { DatePicker } from '@/shared/ui/date-picker';
+import { Select } from '@/shared/ui/select';
 import { ErrorText } from '@/shared/ui/error-text';
 
 const inputClass = 'mt-1 w-full rounded border p-2';
@@ -102,13 +104,11 @@ export function LinkParentForm({
     >
       <div>
         <label htmlFor="link-parent-select">Parent</label>
-        <select id="link-parent-select" name="parentId" required className={inputClass}>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          id="link-parent-select"
+          name="parentId"
+          options={options.map((o) => ({ value: o.id, label: o.label }))}
+        />
       </div>
       <ErrorText message={error} />
       <button disabled={busy} className={buttonClass}>
@@ -180,22 +180,20 @@ export function EditStudentProfileForm({
       </div>
       <div>
         <label htmlFor="student-joined">Joining date</label>
-        <input
+        <DatePicker
           id="student-joined"
           name="joinedOn"
-          type="date"
           defaultValue={student.joinedOn ?? ''}
-          className={inputClass}
+          clearable
         />
       </div>
       <div>
         <label htmlFor="student-dob">Date of birth (teacher only)</label>
-        <input
+        <DatePicker
           id="student-dob"
           name="dateOfBirth"
-          type="date"
           defaultValue={student.dateOfBirth ?? ''}
-          className={inputClass}
+          clearable
         />
       </div>
       <ErrorText message={error} />

@@ -1,3 +1,4 @@
+import { choose } from './controls';
 import { expect } from '@playwright/test';
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
@@ -95,7 +96,9 @@ When(
     await page.goto('/teacher/students');
     await page.getByRole('link', { name: unique(world, name) }).click();
     await page.getByRole('link', { name: 'Reports', exact: true }).click();
-    await page.getByLabel('Month').fill(monthKey(year, month));
+    await page.getByLabel('Month').click();
+    // The picker opens on the year of the preselected month, which is last month.
+    await page.locator(`[data-month="${monthKey(year, month)}"]`).click();
     await page.getByRole('button', { name: 'Open report' }).click();
     await page.waitForURL('**/teacher/reports/*');
     await expect(page.getByTestId('report-status')).toHaveText('DRAFT');
@@ -116,7 +119,7 @@ When(
     ]) {
       await page.getByLabel(`I have reviewed ${label}`).check();
     }
-    await page.getByLabel('Overall rating').selectOption(rating);
+    await choose(page, 'Overall rating', new RegExp(`^${rating}:`));
     await page.getByRole('button', { name: 'Finalize report' }).click();
     await expect(page.getByTestId('report-status')).toHaveText('FINALIZED', { timeout: 60_000 });
   },

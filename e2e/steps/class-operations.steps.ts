@@ -1,3 +1,4 @@
+import { choose } from './controls';
 import { endSession, saveLessonRecord, startSession } from '@/server/classes/class-commands';
 import { prisma } from '@/server/db/prisma';
 import type { Actor } from '@/server/domain/access-policy';
@@ -65,7 +66,7 @@ When('the teacher starts the class', async ({ page, world }) => {
 });
 
 When('the teacher ends the class marking the student {string}', async ({ page }, label: string) => {
-  await page.getByLabel('Attendance', { exact: true }).selectOption({ label });
+  await choose(page, 'Attendance', label);
   await page.getByRole('button', { name: 'End class' }).click();
   await expect(page.getByTestId('session-status')).toHaveText('COMPLETED');
 });

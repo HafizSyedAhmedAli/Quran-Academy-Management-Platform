@@ -8,6 +8,7 @@ import { listReportsForStudent } from '@/server/reports/report-queries';
 import { getStudentDetail, type StudentDetail } from '@/server/students/teacher-queries';
 import { OpenReportForm } from '@/features/report-management';
 import { APP_TIMEZONE } from '@/shared/config/app';
+import { StudentPage } from '../../../../_components/student-page';
 
 export default async function StudentReportsPage({ params }: { params: Promise<{ id: string }> }) {
   const actor = await requireActor('TEACHER');
@@ -25,11 +26,10 @@ export default async function StudentReportsPage({ params }: { params: Promise<{
   const prev = previousMonth(localDateOf(new Date(), APP_TIMEZONE));
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <Link className="underline" href={`/teacher/students/${student.id}`}>
-        ← {student.fullName}
-      </Link>
-      <h1 className="text-2xl font-semibold">Monthly reports for {student.fullName}</h1>
+    <StudentPage
+      back={{ href: `/teacher/students/${student.id}`, label: student.fullName }}
+      title={`Monthly reports for ${student.fullName}`}
+    >
       <OpenReportForm studentId={student.id} defaultMonth={monthKey(prev.year, prev.month)} />
       {reports.length === 0 ? (
         <p>No reports yet.</p>
@@ -45,6 +45,6 @@ export default async function StudentReportsPage({ params }: { params: Promise<{
           ))}
         </ul>
       )}
-    </main>
+    </StudentPage>
   );
 }
